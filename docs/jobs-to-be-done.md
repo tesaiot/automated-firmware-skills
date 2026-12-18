@@ -43,8 +43,9 @@ and gets it built, flashed and tested on the board, with every pin coming from a
 
 - Move the SW4/SW5 table entries out of `ai-kit-board`'s board.c into `qwa309-board` (a board-extras
   registration hook), so the SoM pack has no QWA309 code at all; re-verify on hardware.
-- `freertos-cm33`: let `ai-kit-board` take `board_millis()` from the RTOS tick (today both claim
-  SysTick - the gate blocks the pair on purpose).
+- ~~`freertos-cm33`: let `ai-kit-board` take `board_millis()` from the RTOS tick~~ done: `ai-kit-board`
+  keeps `SysTick_Handler` only without `COMPONENT_FREERTOS`, so the pair passes `components.py check`
+  (re-checked 2026-12-18; `reference/exec-models.md` issue 2; `rtos-dual` 11/11 on 2026-10-10).
 - Template pack for the next SoM / base board: copy `psoc-e84-ai-kit` / `qwa309`, edit `pack.json`.
 
 ## Next - AI Kit bsp drivers (API headers ready, 2026-10-10)
@@ -87,8 +88,11 @@ README). Each: `.c` wrapping the Infineon library, test app + spec, 0-warning bu
    contract, milestones.env) but needs the repo-level `lib/` and `boards/`. Decide: vendor those
    in or keep this self-contained copy. Send the board-sheet updates from here back upstream.
    (Upstream also has a stray file `skills/modus-pdl-edgitalk/scripts,\nOUT=` to delete.)
-9. Toolchain is fixed: MTB 3.9 + vendor BSP 1.4.0. The TESAIoT SDK (MTB 3.6, BSP 1.2.0) is never
-   built here - use its source only as a guideline when writing components.
+9. Toolchain: MTB 3.9; board profiles pin vendor BSP 1.4.0, but Project Creator now installs
+   1.5.0.1211 (`WARN: BSP version differs` on every new app). On 1.5.0 since 2026-11-19: hello-world,
+   blink, push-to-light (SW1/SW5 EVT open). Re-run sensors, QWA309 drivers and display on 1.5.0, then
+   move `BSP_VERSION` (+ base hash) in `boards/kit-pse84-ai/board.env` and the "1.4.0" docs. The
+   TESAIoT SDK (MTB 3.6, BSP 1.2.0) is never built here - use its source only as a guideline.
 10. CM55 + NPU path: start from `mtb-example-psoc-edge-ml-*` examples via `examples.sh`; display
     apps need the power-cycle step after flashing.
 11. Upstream `push-to-light` test spec has the same `^LED led1=1$` bug (fails on boards with

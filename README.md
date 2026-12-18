@@ -43,6 +43,11 @@ func), use the vendor BSP 1.4.0 + ModusToolbox 3.9, cite the source path in the 
 | VS Code + **Infineon ModusToolbox for VS Code** (`infineonag.modustoolbox-for-vscode`) | 1.141 / 1.12.0 | the IDE path: build, program and multi-core debug |
 | Git for Windows (Git Bash), Python 3 + pyserial | 2.50 / 3.12 / 3.5 | the scripts run in Git Bash |
 
+Newer set run on hardware 2026-11-19 (hello-world 9/9, blink 6/6; push-to-light 15/16, SW1/SW5
+presses gave no EVT - open): Programming Tools 2.0,
+Edge Protect 2.4.0, vendor BSP 1.5.0.1211 (profiles still pin 1.4.0 until the rest is re-run; see
+the `tesaiot` verification log and `pse84-firmware/reference/tools.md`).
+
 Stage 1 (`check_tools.sh tesaiot`) checks all of these. Keep the repo path free of spaces and Thai
 characters. If it sits in Dropbox, pause sync while getlibs/build run.
 
@@ -85,11 +90,11 @@ BSP `KIT_PSE84_AI` 1.4.0, the Infineon kit guide and the TESAIoT SDK docs/source
 
 | Item | Value |
 | --- | --- |
-| Buttons | SW4/SW5 (rev1 silkscreen may read SW5/SW6) on P17.5/P17.7, active low with pull-up. **These are the DVP camera RESET/PWDN nets: with the camera fitted they read "pressed"** |
+| Buttons | **SW5/SW6** (rev1 silkscreen; SDK calls them SW4/SW5) on P17.5/P17.7, active low with pull-up. **These are the DVP camera RESET/PWDN nets:** CAM OFF clamps both to "pressed"; CAM ON frees SW5, SW6 still reads low with the camera fitted |
 | Pots VR1..VR4 | P15.4..P15.7 (SAR ch 4..7, 0-1.8 V); the knobs labelled VR1 and VR2 are swapped (VR1 = P15.5) |
 | Arduino header | D0/D1 UART SCB9 P15.0/P15.1 · D2 P13.0 · D3 P13.5 · D4 P13.6 · D5 P13.4 · D6 P13.3 · D7 P13.7 · D8 P15.3 · D9 P15.2 · D10-D13 SPI P9.0 CS / P9.2 MOSI / P9.1 MISO / P9.3 SCK · A4/A5 = I2C P17.1/P17.0. A0-A3, VIN, AREF not connected |
 | On the header I2C (SCB5, 3.3 V) | CapSense buttons + slider (PSoC 4000T @0x08), DFRobot 16×8 RGB LED matrix (@0x10), OPTIGA Trust M (@0x30), mikroBUS ×3, QWIIC |
-| Other | CAN transceiver (P16.2/P16.3), RS-485, CS select switch (must be ON for base-board I2C), CAM ON/OFF switch |
+| Other | CAN transceiver (P16.2/P16.3), RS-485, CS select switch (ON is needed for CapSense, but on an affected board ON holds SCB5 low; with OFF the LED matrix, touch and panel MCU still answer - check the board sheet), CAM ON/OFF switch |
 
 > **Board-scope gate:** the base-board parts above exist only on the TESAIoT Dev Kit. A request
 > that asks for them on the bare PSOC Edge E84 AI Kit is blocked when you send it (project hook in
@@ -117,6 +122,7 @@ BSP `KIT_PSE84_AI` 1.4.0, the Infineon kit guide and the TESAIoT SDK docs/source
 | [.claude/skills/psoc-e84-ai-kit/](.claude/skills/psoc-e84-ai-kit/SKILL.md) | **SoM pack**: AI Kit on its own - board `kit-pse84-ai`, pins, `parts.json`, `bsp_templates/` | the agent, for AI Kit hardware code |
 | [.claude/skills/qwa309/](.claude/skills/qwa309/SKILL.md) | **base-board pack**: QWA309 - board `tesaiot`, base-board parts, pin conflicts, switch settings, `bsp_templates/` | the agent, for base-board hardware code |
 | `.claude/skills/<pack>/boards/<id>/` | **verified** board facts: `board.env` + `README.md` (pins, quirks, verification log) | the agent while writing `board.c` and flashing |
+| [Software architecture](docs/software-architecture.md) and [architecture review](docs/architecture-review.md) | Host workflow, firmware runtime, and review findings | Developers and maintainers |
 | [docs/components.md](docs/components.md) | component catalog: implemented, planned, bring-up order | people + the agent when composing |
 | [docs/hardware/](docs/hardware/README.md) | hardware research: sources, pinout-image cross-check, open questions | people; the agent only when asked to verify something |
 | [docs/jobs-to-be-done.md](docs/jobs-to-be-done.md) | backlog | maintainers |
