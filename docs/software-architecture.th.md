@@ -57,15 +57,15 @@ flowchart TB
 sequenceDiagram
     participant PC as เทสต์ UART บนพีซี
     participant M33 as คอนโซล CM33_NS
-    participant Box as Mailbox ร่วม
+    participant Mailbox as Mailbox ร่วม
     participant M55 as Worker CM55
-    M33->>Box: ตั้งต้น mailbox
+    M33->>Mailbox: ตั้งต้น mailbox
     M33->>M55: เริ่มคอร์
-    M55->>Box: ส่งสถานะพร้อมและ heartbeat
+    M55->>Mailbox: ส่งสถานะพร้อมและ heartbeat
     PC->>M33: ส่ง ping หรือคำสั่งแอป
-    M33->>Box: เขียนคำสั่งแล้วเขียนเลขลำดับ
-    M55->>Box: อ่านคำสั่ง เขียนผล แล้วตอบรับเลขลำดับ
-    M33->>Box: อ่านสถานะและผลที่ตอบรับแล้ว
+    M33->>Mailbox: เขียนคำสั่งแล้วเขียนเลขลำดับ
+    M55->>Mailbox: อ่านคำสั่ง เขียนผล แล้วตอบรับเลขลำดับ
+    M33->>Mailbox: อ่านสถานะและผลที่ตอบรับแล้ว
     M33-->>PC: ส่งคำตอบทาง UART
 ```
 

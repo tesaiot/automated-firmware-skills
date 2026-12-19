@@ -57,15 +57,15 @@ For the shipped dual-core templates, CM33 initializes the mailbox before startin
 sequenceDiagram
     participant PC as PC serial test
     participant M33 as CM33_NS console
-    participant Box as Shared mailbox
+    participant Mailbox as Shared mailbox
     participant M55 as CM55 worker
-    M33->>Box: Initialize mailbox
+    M33->>Mailbox: Initialize mailbox
     M33->>M55: Start core
-    M55->>Box: Publish ready and heartbeat
+    M55->>Mailbox: Publish ready and heartbeat
     PC->>M33: Send ping or app command
-    M33->>Box: Write command, then command sequence
-    M55->>Box: Read command and publish reply, then acknowledgment
-    M33->>Box: Read acknowledged status and result
+    M33->>Mailbox: Write command, then command sequence
+    M55->>Mailbox: Read command and publish reply, then acknowledgment
+    M33->>Mailbox: Read acknowledged status and result
     M33-->>PC: Return UART response
 ```
 

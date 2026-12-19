@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[![สถาปัตยกรรมและขั้นตอนพัฒนาเฟิร์มแวร์ ชุดข้อมูลบอร์ด คอมโพเนนต์ และเทมเพลตแอปเป็นอินพุตให้เครื่องมือบนพีซีสำหรับสร้างเฟิร์มแวร์ E84 จากนั้น build อนุมัติแฟลช และทดสอบ หรือรับช่วงเขียนโค้ดใน VS Code หลังสร้างโปรเจกต์](images/firmware-architecture-workflow.png)](docs/software-architecture.th.md)
+
 พัฒนาเฟิร์มแวร์สำหรับ Infineon PSOC Edge E84 AI Kit หรือ TESAIoT Dev Kit ด้วย Claude Code หรือ ChatGPT ไฟล์ `SKILL.md` ในรีโพซิทอรีเป็นคู่มือให้ผู้ช่วยเลือกชุดข้อมูลบอร์ด ไดรเวอร์ฮาร์ดแวร์ มิดเดิลแวร์ และแอปทดสอบ แล้วประกอบและตรวจสอบโปรเจกต์ ModusToolbox นอกจากนี้ยังเรียกสคริปต์โดยตรงจาก Git Bash ได้ [คู่มือกระบวนการพัฒนาเฟิร์มแวร์](.claude/skills/pse84-firmware/SKILL.md)
 
 **นโยบายการ build** ใช้ BSP ของ Infineon และคอมโพเนนต์ของรีโพซิทอรีนี้ ยึดเฟิร์มแวร์ TESAIoT SDK เป็นข้อมูลอ้างอิงฮาร์ดแวร์ และใช้ซอร์สโค้ดเป็นแนวทางเขียนคอมโพเนนต์ ห้าม build SDK หรือเพิ่ม SDK เป็น build dependency ในโครงการนี้ [ข้อกำหนดของโครงการ](CLAUDE.md)
@@ -46,6 +48,40 @@
 โปรไฟล์บอร์ดระบุ BSP ของผู้ผลิตรุ่น 1.4.0 ในการ bring-up เดือนพฤศจิกายน 2026 Project Creator เลือก BSP 1.5.0.1211 โดยใช้ Programming Tools 2.0, GCC 14.2.1 และ Edge Protect 2.4.0 ให้ตรวจรุ่น BSP รายการ dependency และรุ่นเครื่องมือที่บันทึกในแต่ละ build [ผลตรวจเรื่องรุ่น BSP](docs/architecture-review.th.md)
 
 วันที่ 19 พฤศจิกายน 2026 ผล UART บน TESAIoT คือ `hello-world` 9/9, `blink` 6/6 และ `push-to-light` 15/16 มีการสังเกตแยกเพื่อยืนยันว่า LED1 กะพริบ ในการทดสอบ `push-to-light` แบบกดปุ่มจริง การกด `USER_BTN1` (P7.0 ป้าย SW1 บน AI Kit ที่ทดสอบ) และ QWA309 SW4 (P17.5 ป้าย SW5 บน rev1) ไม่เกิด `EVT` ประเด็นนี้ยังเปิดอยู่ [บันทึกการทดสอบบอร์ด](.claude/skills/qwa309/boards/tesaiot/README.md#verification-log)
+
+## Lifecycle UI
+
+Lifecycle UI คือหน้าเว็บบนเครื่องที่ใช้ Streamlit สำหรับวางแผนเฟิร์มแวร์ เรียกสคริปต์ build และทดสอบของโครงการ และเก็บหลักฐาน รันคำสั่งต่อไปนี้ใน Git Bash จากโฟลเดอร์รีโพซิทอรีเฟิร์มแวร์ ติดตั้ง dependencies ครั้งเดียวต่อ Python environment
+
+```bash
+cd .claude/skills/lifecycle-ui
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py --server.port 8501
+```
+
+| หน้า | ใช้ทำอะไร |
+| --- | --- |
+| [Requirement](http://127.0.0.1:8501/) | บันทึก user stories เกณฑ์ยอมรับที่วัดผลได้ และแผนทดสอบผ่าน UART หรือบนบอร์ดจริง ตรวจทานเทียบกับ snapshot ของบอร์ด เทมเพลต และคอมโพเนนต์ที่มี แล้วส่งออก `requirements-rNNN.zip` ให้ขั้นออกแบบ หน้านี้ใช้ภาษาไทย รองรับทั้งการกรอกเองและข้อเสนอจากผู้ช่วยผ่านเซสชัน Claude Code |
+| [Auto](http://127.0.0.1:8501/Auto) | เลือกบอร์ด เทมเพลต ขอบเขตคอร์ และรูปแบบการทำงาน ติดตาม log สดของแต่ละขั้นตั้งแต่ตรวจเครื่องมือและขอบเขตบอร์ด สร้างโปรเจกต์ build ค้นหาบอร์ด แฟลช และทดสอบ UART ขั้นแฟลชจะรอการอนุมัติแบบใช้ครั้งเดียว โดยผูกกับบอร์ดและแฮช combined HEX ที่เลือก บันทึกผลที่สังเกตบนบอร์ดจริงแยกจากผล UART แล้วส่งออกชุดหลักฐานพร้อมบันทึกการรัน log, build manifest และข้อกำหนดทดสอบ |
+| [IDE](http://127.0.0.1:8501/IDE) | ตรวจเครื่องมือ สร้างโปรเจกต์จากเทมเพลตที่เลือกพร้อมไดรเวอร์และมิดเดิลแวร์ แล้วเปิด workspace ใน VS Code เพื่อรับช่วงเขียนโค้ดแอป build และดีบักเอง |
+
+เซิร์ฟเวอร์รับการเชื่อมต่อบน localhost เก็บข้อกำหนดและผลการรันใน `~/.pse84-lifecycle` หรือ path ที่ตั้งผ่าน `PSE84_LC_DATA` ส่วนแอปที่สร้างใช้ workspace ปกติตาม `PSE84_WS` หากต้องเลือกคอมโพเนนต์เพิ่มเติมหรือกำหนดค่าของคอมโพเนนต์ ให้ใช้ project wizard [กระบวนการ Lifecycle UI](.claude/skills/lifecycle-ui/SKILL.md) · [Project wizard](.claude/skills/web-wizard/SKILL.md)
+
+การทดสอบ clean-room รอบแรกยืนยันการส่งออกข้อกำหนดและการตรวจเครื่องมือกับขอบเขตบอร์ด Project Creator หยุดที่ขั้นสร้างโปรเจกต์ใน Windows Temp จึงยังไม่ได้ยืนยันขั้นตอน Auto จนครบทั้ง build แฟลช และทดสอบบนบอร์ด [รายงาน clean-room](.claude/skills/cleanroom-test/reports/2026-12-19-lifecycle-ui.md)
+
+### ภาพหน้าจอ Lifecycle UI
+
+![หน้า Requirement แสดงตัวอย่าง story ของ LED1 และเกณฑ์ยอมรับ](images/lifecycle-ui/lifecycle-requirement.png)
+
+**Requirement** — ตรวจทาน story ของเฟิร์มแวร์ กำหนดสิ่งที่ต้องตรวจจาก UART หรือบอร์ดจริง แล้วส่งออกข้อกำหนดที่ตรวจทานแล้วให้ขั้นออกแบบ
+
+![หน้า Auto แสดงงาน Blink ที่รอรัน พร้อมขั้น build แฟลช และทดสอบ](images/lifecycle-ui/lifecycle-auto.png)
+
+**Auto** — เลือกบอร์ด เทมเพลต และรูปแบบการทำงานของคอร์ แล้วรันขั้น build และทดสอบ ติดตาม log สด อนุมัติอิมเมจที่เลือกก่อนแฟลช และรวบรวมหลักฐานการรัน
+
+![หน้า IDE แสดงขั้นตรวจเครื่องมือ สร้างโปรเจกต์ และเปิด IDE ที่รอรัน](images/lifecycle-ui/lifecycle-ide.png)
+
+**IDE** — ตั้งต้นโปรเจกต์พร้อมไดรเวอร์และมิดเดิลแวร์ของเทมเพลต แล้วเปิด workspace ใน VS Code เพื่อรับช่วงพัฒนาแอปเอง
 
 ## สร้างแอปแรก
 
@@ -93,7 +129,7 @@ python "$FW/serial_test.py" auto "$APP/tests/hello_world.json" \
 | งาน | เอกสาร |
 | --- | --- |
 | ขอให้ผู้ช่วยต่อยอดแอปทดสอบ | [ตัวอย่าง prompt](docs/firmware-prompt-examples.th.md) |
-| วางแผน แก้ไข ตรวจทาน และส่งมอบ | [วงจรการพัฒนา](docs/development-lifecycle.th.md) · [หน้าเว็บ lifecycle](.claude/skills/lifecycle-ui/SKILL.md) (ความต้องการ สร้าง-build-flash-ทดสอบ และชุดหลักฐาน) |
+| วางแผน แก้ไข ตรวจทาน และส่งมอบ | [วงจรการพัฒนา](docs/development-lifecycle.th.md) · [Lifecycle UI](#lifecycle-ui) |
 | หาแหล่งข้อมูลฮาร์ดแวร์ เลือกไดรเวอร์ และติดตามข้อมูลถึง UART | [คู่มือจากฮาร์ดแวร์ถึงแอป](docs/firmware-reference.th.md) · [นโยบายแหล่งข้อมูลฮาร์ดแวร์](docs/hardware/README.th.md) |
 | ทำความเข้าใจกระบวนการ build คอร์ และ IPC | [สถาปัตยกรรมซอฟต์แวร์](docs/software-architecture.th.md) · [ผลทบทวนสถาปัตยกรรม](docs/architecture-review.th.md) |
 | ค้นหาหรือเพิ่มคอมโพเนนต์ | [บัญชีคอมโพเนนต์](docs/components.th.md) · [โครงสร้าง manifest](.claude/skills/pse84-firmware/reference/components.md) |

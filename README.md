@@ -2,6 +2,8 @@
 
 [ภาษาไทย](README.th.md)
 
+[![Firmware architecture and workflow. Board packs, components, and app templates feed the PC toolchain and E84 target. Select and check, generate, build, approve and flash, then verify. VS Code handoff is available after generation.](images/firmware-architecture-workflow.png)](docs/software-architecture.md)
+
 Develop firmware for the Infineon PSOC Edge E84 AI Kit or TESAIoT Dev Kit with Claude Code or ChatGPT. The repository's `SKILL.md` files guide the assistant in selecting board packs, hardware drivers, middleware, and test apps, then assembling and verifying a ModusToolbox project. The scripts also run directly in Git Bash. [Firmware workflow skill](.claude/skills/pse84-firmware/SKILL.md)
 
 **Build policy.** Build with the Infineon vendor BSP and this repository's components. Use the TESAIoT SDK firmware as the hardware reference and its source as implementation guidance. Never build the SDK or add it as a build dependency in this project. [Project guidance](CLAUDE.md)
@@ -46,6 +48,40 @@ Explore examples across firmware, middleware, and applications in the Developer 
 The board profiles expect vendor BSP 1.4.0. Project Creator selected BSP 1.5.0.1211 in the November 2026 bring-up, using Programming Tools 2.0, GCC 14.2.1, and Edge Protect 2.4.0. Check the BSP, dependencies, and tool versions recorded for your build. [BSP reproducibility finding](docs/architecture-review.md#findings)
 
 On 19 November 2026, the TESAIoT UART results were `hello-world` 9/9, `blink` 6/6, and `push-to-light` 15/16. A separate observation confirmed LED1 blinking. During the interactive `push-to-light` check, presses of AI Kit `USER_BTN1` (P7.0, marked SW1 on the tested AI Kit) and QWA309 SW4 (P17.5, marked SW5 on rev1) produced no `EVT`. The issue remains open. [Board verification log](.claude/skills/qwa309/boards/tesaiot/README.md#verification-log)
+
+## Lifecycle UI
+
+The Lifecycle UI is a local Streamlit workspace for planning firmware, running the existing build and test scripts, and collecting evidence. Run these commands from the firmware repository in Git Bash. Install the requirements once per Python environment.
+
+```bash
+cd .claude/skills/lifecycle-ui
+python -m pip install -r requirements.txt
+python -m streamlit run streamlit_app.py --server.port 8501
+```
+
+| Page | Use it to |
+| --- | --- |
+| [Requirement](http://127.0.0.1:8501/) | Record user stories, measurable acceptance criteria, and UART or physical test plans. Review them against a snapshot of the available boards, templates, and components, then export `requirements-rNNN.zip` for design. The Thai-language page supports manual entry or assistant proposals through the Claude Code session. |
+| [Auto](http://127.0.0.1:8501/Auto) | Choose the board, template, core scope, and execution model. Follow tool and board-gate checks, project creation, build, board discovery, flash, and UART testing through live stage logs. Flashing pauses for one-time approval tied to the board and combined HEX hash. Record physical checks separately and export an evidence bundle with the run record, logs, build manifest, and test specs. |
+| [IDE](http://127.0.0.1:8501/IDE) | Check tools, initialize the selected template with its drivers and middleware, and open its VS Code workspace. Continue application coding, building, and debugging in the IDE. |
+
+The server listens on localhost. It stores requirements and run data in `~/.pse84-lifecycle` unless `PSE84_LC_DATA` is set, and uses the regular `PSE84_WS` workspace for generated apps. Use the project wizard for custom component selections and options. [Lifecycle UI workflow](.claude/skills/lifecycle-ui/SKILL.md) · [Project wizard](.claude/skills/web-wizard/SKILL.md)
+
+The initial clean-room run verified requirements export and the tool and board-gate checks. Project Creator stopped at project creation in a Windows Temp workspace. The full Auto flow through build, flash, and board testing remains unverified. [Clean-room report](.claude/skills/cleanroom-test/reports/2026-12-19-lifecycle-ui.md)
+
+### Lifecycle UI screenshots
+
+![Requirement page showing a sample LED1 story and its acceptance criteria](images/lifecycle-ui/lifecycle-requirement.png)
+
+**Requirement** — Review a firmware story, define what must be observed over UART or on the board, and export the reviewed requirements for design.
+
+![Auto page showing a queued Blink workflow with build, flash, and test stages](images/lifecycle-ui/lifecycle-auto.png)
+
+**Auto** — Choose a board, template, and core model, then run the build and test stages. Check the live logs, approve the selected image before flashing, and collect run evidence.
+
+![IDE page showing the queued tools, create, and open IDE stages](images/lifecycle-ui/lifecycle-ide.png)
+
+**IDE** — Initialize the project with the template's drivers and middleware, then open the VS Code workspace to continue application development yourself.
 
 ## Build your first app
 
@@ -95,7 +131,7 @@ For more examples covering buttons, sensors, QWA309, dual-core firmware, and LVG
 | I need to | Start here |
 | --- | --- |
 | Ask an assistant to extend a working test app | [Firmware development prompt examples](docs/firmware-prompt-examples.md) |
-| Plan a change, develop it, review it, or prepare a release handoff | [Development lifecycle](docs/development-lifecycle.md) · [Lifecycle UI](.claude/skills/lifecycle-ui/SKILL.md) (local browser pages: requirements, create-build-flash-test, evidence bundle) |
+| Plan a change, develop it, review it, or prepare a release handoff | [Development lifecycle](docs/development-lifecycle.md) · [Lifecycle UI](#lifecycle-ui) |
 | Find hardware facts, choose a driver, or trace firmware data to the app and UART | [Hardware-to-app reference](docs/firmware-reference.md) · [Hardware source policy](docs/hardware/README.md) |
 | Understand the host pipeline, core roles and IPC | [Software architecture](docs/software-architecture.md) · [Architecture review](docs/architecture-review.md) |
 | Find available components or add a component | [Component catalog](docs/components.md) · [Manifest schema](.claude/skills/pse84-firmware/reference/components.md) |
