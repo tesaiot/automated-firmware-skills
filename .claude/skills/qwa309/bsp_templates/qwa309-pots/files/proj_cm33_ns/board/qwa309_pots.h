@@ -5,9 +5,9 @@
 * potentiometers VR1..VR4 on P15.4..P15.7 = Autonomous Analog SAR GPIO channels
 * 4..7, 12-bit, 0..1.8 V (VDDA reference).
 *
-* Knobs are numbered by their SILKSCREEN label: knob 0 = "VR1" ... knob 3 = "VR4".
-* The PCB swaps VR1/VR2 against the schematic: knob "VR1" is P15.5 (ch 5), "VR2" is
-* P15.4 (ch 4) - QWA309_POT_CHANNELS in qwa309.h.
+* Knobs are numbered as in the schematic and the TESAIoT SDK (hardware reference):
+* knob 0 = VR1 = P15.4 (ch 4) ... knob 3 = VR4 = P15.7 (ch 7) - QWA309_POT_CHANNELS in
+* qwa309.h. The PCBA silkscreen swaps the VR1/VR2 labels (the knob printed "VR2" is VR1).
 *
 * Runs on CM33_NS; reading is lock-free (result registers of a free-running SAR),
 * so CM55 may read the same registers once pots_init() has run.

@@ -32,18 +32,18 @@ w13-w17 raw-baseline, w18-w22 positive part, w23-w31 constant.
 
 | Silkscreen (rev1) | Result | Note |
 |---|---|---|
-| SW5 push | **P17.5**, active low - verified | = DVP camera RESET net: a press also resets the camera (its D0-D7/VSYNC/HREF burst afterwards); P17.5 is also USB-host VBUS enable |
-| SW6 push | P17.7 per SDK `page_gpio_rgb.c`; not testable while the camera is powered | = camera PWDN net, reads 0 constantly with CAM ON |
-| SW1, SW2 push; SW3, SW4 DIP | **no MCU GPIO change** (pin watch, CS select ON and OFF) and **no change in the 4000T buffer** | not documented in any source - hardware-only switches? ask the hardware team |
-| AI Kit SW1 | P7.0 user button (SDK docs call it "SW2"; UG + our kit: SW1, SW2 = reset) | |
-| CAM ON/OFF | ON frees SW5 (P17.5); OFF = unpowered camera clamps P17.5/P17.7 low | buttons need CAM ON or the camera unplugged |
+| SW4 push (SDK name; rev1 PCB prints SW5) | **P17.5**, active low - verified | = DVP camera RESET net: a press also resets the camera (its D0-D7/VSYNC/HREF burst afterwards); P17.5 is also USB-host VBUS enable |
+| SW5 push (SDK name; rev1 PCB prints SW6) | P17.7 per SDK; not testable while the camera is powered | = camera PWDN net, reads 0 constantly with CAM ON |
+| SW2 .. SW14 (SDK: power switches) | **no MCU GPIO change** (pin watch, CS select ON and OFF) and **no change in the 4000T buffer** | SDK `modgpio.c`: thirteen power switches, one cuts power to a header - consistent with no GPIO |
+| AI Kit USER Button 1 | P7.0 user button (SDK name; firmware reports `USER_BTN1`) | |
+| CAM ON/OFF | ON frees SW4 (P17.5); OFF = unpowered camera clamps P17.5/P17.7 low | buttons need CAM ON or the camera unplugged |
 
-Names differ per source: the SDK calls P17.5/P17.7 SW4/SW5 (MicroPython), SW9/SW10 (README) or
-SW5/SW6 (LCD GPIO page). The pinout image puts SW5/SW6 on "D8/D9 P8.x" - wrong.
+Names: this project uses the SDK's production names SW4/SW5 for P17.5/P17.7 (TESAIoT SDK firmware = hardware reference (owner decision 2026-12-19)); the SDK
+also has SW9/SW10 (README) and SW5/SW6 (LCD GPIO page). The pinout image puts SW5/SW6 on "D8/D9 P8.x" - wrong.
 
 ## Pots
 
-VR1..VR4 = P15.5, P15.4, P15.6, P15.7 (silkscreen swap) - verified. Full turn reaches only
+VR1..VR4 = P15.4..P15.7 (SDK / schematic numbering); the PCBA silkscreen swaps the VR1/VR2 labels - verified. Full turn reaches only
 ~1400-1800 of 4095 counts (open: divider or SAR sample time).
 
 ## Bench procedure notes

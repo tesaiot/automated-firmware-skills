@@ -15,7 +15,7 @@ generated `cycfg_pins.h` contains) · **[UG]** Infineon kit guide 002-41506 Rev 
 | MCU | `PSE846GPS2DBZC4A` rev B0, EPC2, DEVELOPMENT | yes (2026-10-03) |
 | BSP | vendor `KIT_PSE84_AI` 1.4.0, no overlay (clock path 0 = 24 MHz oscillator on P7.4) | yes |
 | Console | SCB2, MCU RX P6.5 / TX P6.7 → KitProg3 USB-UART (USB-C **J1**), 115200 8N1 | yes |
-| User button | silkscreen **SW1** = `CYBSP_USER_BTN1` (`CYBSP_SW1`) P7.0, active low. **SW2 = RESET (XRES).** The UG Rev *B agrees; the TESAIoT SDK docs call the user button "SW2" (wrong). | yes (pin monitor + button-led) |
+| User button | **USER Button 1** = `CYBSP_USER_BTN1` (`CYBSP_SW1`) P7.0, active low; firmware name `USER_BTN1`. Name from the TESAIoT SDK firmware = hardware reference (owner decision 2026-12-19); the SDK gives its silkscreen as SW2 (our kit and UG Rev *B print SW1, SW2 = reset). | yes (pin monitor + button-led) |
 | LEDs | LED1 green P10.7, LED2 blue P10.5 (no TCPWM route); LED3 RGB red/blue/green P20.6/P20.5/P20.4 = `CYBSP_USER_LED3/4/5` (TCPWM0 grp1 lines 265/264/263). All active high, 1.8 V | LED1 by read-back |
 | Flash backup | `backup.sh <board>` reads 0x60000000 + 12 MB in ~35 s | yes |
 

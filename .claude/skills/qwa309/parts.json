@@ -3,9 +3,10 @@
   "name": "TESAIoT QWA309 base board (only on board id 'tesaiot')",
   "parts": {
     "base-buttons": {
-      "label": "base-board buttons SW5/SW6 (P17.5/P17.7; SDK names SW4/SW5)",
+      "label": "base-board buttons SW4/SW5 (P17.5/P17.7; TESAIoT SDK names, older SW9/SW10)",
       "keywords": [
         "\\bSW ?[456]\\b",
+        "\\bSW ?(9|10)\\b",
         "base[- ]?board (push ?)?buttons?",
         "\\bP17[._]\\s*[57]\\b",
         "ปุ่ม(บน)?บอร์ด(ฐาน|เสริม)"

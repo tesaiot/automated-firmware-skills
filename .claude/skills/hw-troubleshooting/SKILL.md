@@ -26,7 +26,7 @@ symptoms are already there.
 4. **Separate firmware from hardware** with a reference: the same firmware on a second board, the
    official release firmware on both boards, or a clone of a known-good board. Same firmware,
    different result -> hardware/bench state.
-5. **Pins only from the board sheets or the BSP** (never `images/*pinout*.jpg`). A pin found on
+5. **Pins only from the board sheets (TESAIoT SDK = hardware reference) or the BSP** (never `images/*pinout*.jpg`). A pin found on
    hardware (pin watch) goes into the board sheet's verification log with the date.
 6. **Record as you go:** dated line in `.claude/skills/<pack>/boards/<id>/README.md` verification
    log; open questions in `docs/hardware/tesaiot-pinout-crosscheck.md` (remove when answered);
@@ -79,7 +79,7 @@ symptoms are already there.
 2. `PINCHG` names the pin. Nothing at all -> not on a watched MCU GPIO: check the excluded ports
    (header P9.0-3/P13/P15 behind level shifters, P14 mics, P18/P19 crystals), then the I2C devices
    (raw buffer + `phase_diff.py`), then ask for the schematic.
-3. Nets shared with other parts read stuck (TESAIoT: SW5/SW6 = camera RESET/PWDN).
+3. Nets shared with other parts read stuck (TESAIoT: SW4/SW5 = camera RESET/PWDN).
 
 **E. Firmware or hardware?**
 1. `backup.sh` the known-good board (read-only), build a sparse restore hex of its used areas,

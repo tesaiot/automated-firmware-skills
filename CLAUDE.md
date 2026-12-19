@@ -2,15 +2,20 @@
 
 - Firmware work on KIT_PSE84_AI / TESAIoT boards: use the project skill `pse84-firmware`
   (`.claude/skills/pse84-firmware/SKILL.md`). Board ids: `kit-pse84-ai`, `tesaiot`.
-- **Pins come only from the skill's board sheets** (`.claude/skills/<pack>/boards/<id>/README.md`: packs `psoc-e84-ai-kit`, `qwa309`)
-  or the BSP. Never from `images/*pinout*.jpg` (known wrong) or `docs/hardware/` open questions.
-  If a pin is not in the board sheet, ask instead of guessing.
+- **Hardware reference = the TESAIoT SDK firmware** (`github.com/tesaiot/tesaiot-pse84-devkit-sdk`,
+  owner decision 2026-12-19): its pins, buses, addresses and part/button names override ours, also
+  where our rev1 boards measured differently (e.g. QWA309 buttons SW4 = P17.5 / SW5 = P17.7, pots
+  VR1 = P15.4, AI Kit user button = "USER Button 1"). The skill's board sheets
+  (`.claude/skills/<pack>/boards/<id>/README.md`: packs `psoc-e84-ai-kit`, `qwa309`) carry those
+  facts - read pins from them or the BSP. Never from `images/*pinout*.jpg` (known wrong) or
+  `docs/hardware/` open questions. If a pin is in neither the SDK nor the board sheet, ask.
 - **Board-scope gate:** the bare PSOC Edge E84 AI Kit (`kit-pse84-ai`) has no QWA309 base-board parts
-  (pots, SW5/SW6, LED matrix, CapSense, headers, CAN...). A prompt hook, `board_gate.py`, `build.sh` and
+  (pots, SW4/SW5, LED matrix, CapSense, headers, CAN...). A prompt hook, `board_gate.py`, `build.sh` and
   `board/qwa309.h` block such requests/apps; relay the block and offer board `tesaiot` - never bypass it.
 - **Bottom-up, components, no TESAIoT SDK builds:** compose apps from `bsp_templates/`,
   `exec_templates/`, `func_templates/` (`components.py`). Never build with the TESAIoT SDK or add it as a
-  dependency; its source is only a guideline for writing component templates (cite it in `source`).
+  dependency. For code its source is only a guideline when writing component templates (cite it in
+  `source`); for hardware facts it is the reference (above).
 - When a hardware fact gets verified, add a dated line to that board's verification log and remove
   the matching open question from `docs/hardware/tesaiot-pinout-crosscheck.md`.
 - `apps/` and `keepout/` are never committed (see `.gitignore`); neither are probe serials, COM ports

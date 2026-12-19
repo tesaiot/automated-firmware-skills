@@ -53,7 +53,7 @@ Research 2026-10-10:
 | Component | Status | Core | Board parts | Built on (Infineon) | SDK guideline (read, rewrite) |
 | --- | --- | --- | --- | --- | --- |
 | `ai-kit-board` (board.h, bsp_status.h) | **verified** | CM33_NS | - | BSP aliases | - |
-| `qwa309-board` (qwa309.h, SW5/SW6 = SDK SW4/SW5; auto for `tesaiot`) | built | CM33_NS | base-buttons | - | `mod_qwa309_buttons.c` |
+| `qwa309-board` (qwa309.h, SW4/SW5 (SDK names); auto for `tesaiot`) | built | CM33_NS | base-buttons | - | `mod_qwa309_buttons.c` |
 | `cm55-board` (board55.h, bsp_status.h) | built | CM55 | - | BSP | - |
 | `i2c-scb0` (i2c_scb0.h) sensor bus 1.8 V | **verified** | CM33_NS | sensors | BSP `CYBSP_I2C_CONTROLLER` + `mtb_hal_i2c_setup`, ce:imu-bmi270-freertos | `common/mpy/sensor_i2c.c`: recovery, re-init rules |
 | `imu-bmi270` (imu_bmi270.h) @0x68 | **verified** | CM33_NS | sensors | `sensor-motion-bmi270` v1, ce:imu-bmi270-freertos | `sensor_bmi270.c` |

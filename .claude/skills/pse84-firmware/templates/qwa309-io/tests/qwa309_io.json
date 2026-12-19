@@ -63,16 +63,16 @@
     {
       "name": "turn VR1",
       "interactive": true,
-      "prompt": "Turn the knob labelled VR1 from one end to the other",
+      "prompt": "Turn pot VR1 (P15.4; the PCB label on this knob says VR2) from one end to the other",
       "expect_re": [
-        "^EVT pot VR1 raw=\\d+ .*pin=P15\\.5"
+        "^EVT pot VR1 raw=\\d+ .*pin=P15\\.4"
       ],
       "timeout": 15
     },
     {
       "name": "turn VR4",
       "interactive": true,
-      "prompt": "Turn the knob labelled VR4",
+      "prompt": "Turn pot VR4 (P15.7)",
       "expect_re": [
         "^EVT pot VR4 .*pin=P15\\.7"
       ],

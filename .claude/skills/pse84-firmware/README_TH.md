@@ -95,7 +95,7 @@ templates/<ชื่อ>/        template แอปแบบแบ่ง layer �
 | บอร์ด | สถานะ |
 | --- | --- |
 | KIT_PSE84_AI (AI Kit) | ทดสอบบนบอร์ดจริงแล้ว (ผ่าน profile tesaiot) |
-| TESAIoT DevKit | ทดสอบบนบอร์ดจริงแล้ว (milestone 2) — ปุ่ม BTN1 คือ SW1 บนบอร์ด AI Kit (SW2 = RESET); ปุ่มบนบอร์ดเสริม QWA309 คือ SW4/SW5 |
+| TESAIoT DevKit | ทดสอบบนบอร์ดจริงแล้ว (milestone 2) — ปุ่ม BTN1 คือ USER Button 1 (P7.0) บนบอร์ด AI Kit; ปุ่มบนบอร์ดเสริม QWA309 คือ SW4/SW5 (ชื่อตาม TESAIoT SDK) |
 | บอร์ด E84 อื่น | ทำตาม `boards/_template/README.md` — milestone 3 |
 
 ## ตัวอย่างการสั่ง Claude

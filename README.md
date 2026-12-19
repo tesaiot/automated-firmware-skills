@@ -43,7 +43,7 @@ func), use the vendor BSP 1.4.0 + ModusToolbox 3.9, cite the source path in the 
 | VS Code + **Infineon ModusToolbox for VS Code** (`infineonag.modustoolbox-for-vscode`) | 1.141 / 1.12.0 | the IDE path: build, program and multi-core debug |
 | Git for Windows (Git Bash), Python 3 + pyserial | 2.50 / 3.12 / 3.5 | the scripts run in Git Bash |
 
-Newer set run on hardware 2026-11-19 (hello-world 9/9, blink 6/6; push-to-light 15/16, SW1/SW5
+Newer set run on hardware 2026-11-19 (hello-world 9/9, blink 6/6; push-to-light 15/16, USER_BTN1/SW4
 presses gave no EVT - open): Programming Tools 2.0,
 Edge Protect 2.4.0, vendor BSP 1.5.0.1211 (profiles still pin 1.4.0 until the rest is re-run; see
 the `tesaiot` verification log and `pse84-firmware/reference/tools.md`).
@@ -68,8 +68,9 @@ git-ignored: it holds the projects, `mtb_shared`, and your PC's probe serial and
 
 Details and sources are in the skill's board sheets:
 [kit-pse84-ai](.claude/skills/psoc-e84-ai-kit/boards/kit-pse84-ai/README.md) and
-[tesaiot](.claude/skills/qwa309/boards/tesaiot/README.md). Pins come from the vendor
-BSP `KIT_PSE84_AI` 1.4.0, the Infineon kit guide and the TESAIoT SDK docs/source as a reference
+[tesaiot](.claude/skills/qwa309/boards/tesaiot/README.md). The **TESAIoT SDK firmware is the
+hardware reference** (pins and names; owner decision 2026-12-19), with the vendor
+BSP `KIT_PSE84_AI` 1.4.0 and the Infineon kit guide
 (they quote schematic QWA309 V3_P1).
 
 ### PSOC Edge E84 AI Kit (the SoM)
@@ -80,7 +81,7 @@ BSP `KIT_PSE84_AI` 1.4.0, the Infineon kit guide and the TESAIoT SDK docs/source
 | Memory | RRAM 512 KB, SRAM 1 MB, SoCMEM 5 MB; QSPI NOR 512 Mb S25HS512T (XIP 0x60000000); octal PSRAM 128 Mb S70KS1283 |
 | I/O voltage | **1.8 V** on all ports except P16/P17 (3.3 V) |
 | Debug | KitProg3 on **USB-C J1**: SWD + USB-UART console (SCB2, P6.5 RX / P6.7 TX, 115200 8N1). MCU USB-HS is on J2 |
-| User I/O | **SW1** user button P7.0 (active low), **SW2** = reset; LED1 green P10.7, LED2 blue P10.5, RGB LED red/blue/green P20.6/P20.5/P20.4 (active high) |
+| User I/O | **USER Button 1** P7.0 (active low; SDK name, firmware `USER_BTN1`); LED1 green P10.7, LED2 blue P10.5, RGB LED red/blue/green P20.6/P20.5/P20.4 (active high) |
 | Sensors | BMI270 IMU (I2C 0x68), DPS368 pressure (0x77), SHT40 temp/humidity (0x44) on SCB0 P8.0/P8.1 (1.8 V); BMM350 magnetometer on I3C P3.0/P3.1 |
 | Radar / audio | BGT60TR13C 60 GHz radar (SPI SCB3, P21.4-P21.7); 2 PDM mics (P8.5/P8.6); 2 analog mics (P14.x); TLV320DAC3100 audio DAC @0x18 (I2S TDM0), speaker connector J8 not fitted |
 | Wireless | CYW55513 Wi-Fi 6 + Bluetooth 5.4 (SDIO + HCI UART SCB4) |
@@ -90,8 +91,8 @@ BSP `KIT_PSE84_AI` 1.4.0, the Infineon kit guide and the TESAIoT SDK docs/source
 
 | Item | Value |
 | --- | --- |
-| Buttons | **SW5/SW6** (rev1 silkscreen; SDK calls them SW4/SW5) on P17.5/P17.7, active low with pull-up. **These are the DVP camera RESET/PWDN nets:** CAM OFF clamps both to "pressed"; CAM ON frees SW5, SW6 still reads low with the camera fitted |
-| Pots VR1..VR4 | P15.4..P15.7 (SAR ch 4..7, 0-1.8 V); the knobs labelled VR1 and VR2 are swapped (VR1 = P15.5) |
+| Buttons | **SW4/SW5** (SDK names; rev1 PCB prints SW5/SW6) on P17.5/P17.7, active low with pull-up. **These are the DVP camera RESET/PWDN nets:** CAM OFF clamps both to "pressed"; CAM ON frees SW4, SW5 still reads low with the camera fitted. SW2..SW14 are power switches (SDK) |
+| Pots VR1..VR4 | P15.4..P15.7 (SAR ch 4..7, 0-1.8 V); the PCBA silkscreen swaps the VR1/VR2 labels |
 | Arduino header | D0/D1 UART SCB9 P15.0/P15.1 · D2 P13.0 · D3 P13.5 · D4 P13.6 · D5 P13.4 · D6 P13.3 · D7 P13.7 · D8 P15.3 · D9 P15.2 · D10-D13 SPI P9.0 CS / P9.2 MOSI / P9.1 MISO / P9.3 SCK · A4/A5 = I2C P17.1/P17.0. A0-A3, VIN, AREF not connected |
 | On the header I2C (SCB5, 3.3 V) | CapSense buttons + slider (PSoC 4000T @0x08), DFRobot 16×8 RGB LED matrix (@0x10), OPTIGA Trust M (@0x30), mikroBUS ×3, QWIIC |
 | Other | CAN transceiver (P16.2/P16.3), RS-485, CS select switch (ON is needed for CapSense, but on an affected board ON holds SCB5 low; with OFF the LED matrix, touch and panel MCU still answer - check the board sheet), CAM ON/OFF switch |

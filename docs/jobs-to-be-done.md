@@ -16,11 +16,11 @@ and gets it built, flashed and tested on the board, with every pin coming from a
 
 1. **Resolve the pinout open questions** in
    [hardware/tesaiot-pinout-crosscheck.md](hardware/tesaiot-pinout-crosscheck.md): SW6 = P17.7 (camera
-   unplugged), QWA309 SW1/SW2 + DIP SW3/SW4 wiring, VIN, and the SPI SCB. (Done 2026-10-10: rev1
+   unplugged), QWA309 SW2..SW14 power switches (SDK) vs our rev1 SW1/SW2 + DIP SW3/SW4, VIN, and the SPI SCB. (Done 2026-10-10: rev1
    silkscreen SW5 = P17.5; CAM OFF clamps P17.5/P17.7, CAM ON frees SW5 only.) Get the QWA309 V3_P1
    schematic PDF if possible.
-2. **Test SW6 (P17.7)** with the camera unplugged and the CS select switch on → `button-led` PASS on
-   all three buttons (SW1, SW5, SW6; `BTN_LABELS` already use the rev1 silkscreen).
+2. **Test SW5 (P17.7)** with the camera unplugged and the CS select switch on → `button-led` PASS on
+   all three buttons (USER_BTN1, SW4, SW5; names follow the TESAIoT SDK since 2026-12-19).
 3. **Publish a corrected pinout** (rev1 image v2) generated from `boards/tesaiot/README.md`, so the
    image and the skill can't drift apart.
 
@@ -79,7 +79,7 @@ README). Each: `.c` wrapping the Infineon library, test app + spec, 0-warning bu
    (0x10 answers) and mark verified; OPTIGA @0x30; `scb5-lock` only if one app needs SCB5 on both
    cores.
 6. On-board sensors on SCB0 (BMI270 0x68, DPS368 0x77, SHT40 0x44): `WHO_AM_I`-style tests.
-7. Templates: `pot-read`, `led-matrix`, `sensor-hub` (UART output + `tests/*.json`). Clean-room 2026-11-18: no template offers `cm33 cm33_ns=freertos` with base-board parts (pots + LED matrix + SW5) - add that variant to the first of these; also `scb5-lock` if one app needs SCB5 on both cores.
+7. Templates: `pot-read`, `led-matrix`, `sensor-hub` (UART output + `tests/*.json`). Clean-room 2026-11-18: no template offers `cm33 cm33_ns=freertos` with base-board parts (pots + LED matrix + SW4) - add that variant to the first of these; also `scb5-lock` if one app needs SCB5 on both cores.
 
 ## Later
 
@@ -90,7 +90,7 @@ README). Each: `.c` wrapping the Infineon library, test app + spec, 0-warning bu
    (Upstream also has a stray file `skills/modus-pdl-edgitalk/scripts,\nOUT=` to delete.)
 9. Toolchain: MTB 3.9; board profiles pin vendor BSP 1.4.0, but Project Creator now installs
    1.5.0.1211 (`WARN: BSP version differs` on every new app). On 1.5.0 since 2026-11-19: hello-world,
-   blink, push-to-light (SW1/SW5 EVT open). Re-run sensors, QWA309 drivers and display on 1.5.0, then
+   blink, push-to-light (USER_BTN1/SW4 EVT open; logged as SW1/SW5). Re-run sensors, QWA309 drivers and display on 1.5.0, then
    move `BSP_VERSION` (+ base hash) in `boards/kit-pse84-ai/board.env` and the "1.4.0" docs. The
    TESAIoT SDK (MTB 3.6, BSP 1.2.0) is never built here - use its source only as a guideline.
 10. CM55 + NPU path: start from `mtb-example-psoc-edge-ml-*` examples via `examples.sh`; display

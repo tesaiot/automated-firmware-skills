@@ -26,8 +26,9 @@ flash, test.
 
 **Never use the TESAIoT SDK to build firmware**: no bento templates, MicroPython firmware,
 SDK BSP 1.2.0, SDK Makefiles/libraries or ModusToolbox 3.6 flow, and never add it as a
-dependency. That SDK is top-down (application-first) - a different concept. You MAY read its
-source/docs as a guideline when writing a component: rewrite the code into bsp/exec/func layers
+dependency. That SDK is top-down (application-first) - a different concept. Its **hardware facts**
+(pins, buses, addresses, part and button names) are this project's reference (owner decision
+2026-12-19). You MAY read its source/docs as a guideline when writing a component: rewrite the code into bsp/exec/func layers
 on vendor BSP `KIT_PSE84_AI` 1.4.0 + MTB 3.9, put the SDK path in the component's `source` field,
 keep its licence terms, and take pins only from `boards/<id>/README.md`.
 
@@ -94,7 +95,7 @@ users (`BTN_LABELS`), never the macro name; say which board a button is on.
 ## Board-scope, pin-claim and hardware-setting gates
 
 The bare **PSOC Edge E84 AI Kit** (`kit-pse84-ai`) cannot reach the **QWA309 base-board** parts of
-the TESAIoT Dev Kit: SW5/SW6 (SDK SW4/SW5), pots VR1..VR4, LED matrix, CapSense, OPTIGA, Arduino/mikroBUS headers,
+the TESAIoT Dev Kit: SW4/SW5, pots VR1..VR4, LED matrix, CapSense, OPTIGA, Arduino/mikroBUS headers,
 CAN/RS-485. Only board id `tesaiot` has them (`BOARD_PARTS` in `board.env`; parts, keywords and
 source symbols in each pack's `parts.json`). Five checks enforce it - never work around one:
 

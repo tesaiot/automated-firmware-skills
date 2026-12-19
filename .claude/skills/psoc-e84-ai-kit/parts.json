@@ -6,7 +6,8 @@
       "label": "KitProg3 UART console (SCB2 P6.5/P6.7)"
     },
     "sw1": {
-      "label": "user button SW1 (P7.0)"
+      "label": "user button USER Button 1 (CYBSP_USER_BTN1, P7.0)",
+      "keywords": ["\\bUSER[ _]?(Button|BTN) ?1\\b"]
     },
     "leds": {
       "label": "LED1/LED2 + RGB LED (P10.7, P10.5, P20.4-6)"

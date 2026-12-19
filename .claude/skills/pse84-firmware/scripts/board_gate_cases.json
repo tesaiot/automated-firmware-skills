@@ -24,9 +24,11 @@
     {"board": "kit-pse84-ai", "text": "LVGL screen with a slider and a touch button", "expect": [], "verdict": "pass"},
     {"board": "kit-pse84-ai", "text": "capacitive touch buttons", "expect": ["capsense"], "verdict": "blocked"},
     {"board": "tesaiot", "text": "base-board button SW5", "expect": ["base-buttons"], "verdict": "pass"},
+    {"board": "kit-pse84-ai", "text": "toggle LED1 with SW4", "expect": ["base-buttons"], "verdict": "blocked"},
+    {"board": "kit-pse84-ai", "text": "read button SW10", "expect": ["base-buttons"], "verdict": "blocked"},
     {"board": "kit-pse84-ai", "text": "base-board push button on P17.5", "expect": ["base-buttons"], "verdict": "blocked", "why": "clean-room 2026-11-18: passed before"},
     {"board": "kit-pse84-ai", "text": "toggle on the button on P17.7", "expect": ["base-buttons"], "verdict": "blocked"},
-    {"board": "kit-pse84-ai", "text": "SW1 user button toggles LED1", "expect": ["sw1"], "verdict": "pass"},
+    {"board": "kit-pse84-ai", "text": "USER Button 1 toggles LED1", "expect": ["sw1"], "verdict": "pass"},
     {"board": "kit-pse84-ai", "text": "DFR0522 led matrix", "expect": ["led-matrix"], "verdict": "blocked"},
     {"board": "kit-pse84-ai", "text": "turn the base board knobs", "expect": ["pots", "qwa309"], "verdict": "blocked"}
   ]

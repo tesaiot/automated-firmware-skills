@@ -7,6 +7,11 @@ Sources: **[SDK]** TESAIoT SDK <https://github.com/tesaiot/tesaiot-pse84-devkit-
 2026-10-07): `kit-tesaiot-pse84-ai/` README + `arduino_shield_qwa309*.c`, docs J4/J5/"Peripherals
 at a glance", which quote schematic **QWA309 V3_P1 (2026-03-06)** · **[HW]** tested on our kit.
 
+**The [SDK] is this project's hardware reference** (owner decision 2026-12-19): its pins and names
+override ours, also where our rev1 board measured differently. Tables below use the SDK names
+(QWA309 buttons SW4 = P17.5 / SW5 = P17.7, pots VR1 = P15.4, AI Kit "USER Button 1"); dated
+verification-log lines keep the names used on the day.
+
 > **Do not take pins from the "TESAIoT Dev Kit rev1 pinout" image** (`images/`). It disagrees with
 > the SDK/schematic on most Arduino pins, the pots and the buttons - see
 > `docs/hardware/tesaiot-pinout-crosscheck.md` at the repo root. Use this sheet; if a pin is missing
@@ -17,8 +22,8 @@ at a glance", which quote schematic **QWA309 V3_P1 (2026-03-06)** · **[HW]** te
 | Item | Value | Verified |
 | --- | --- | --- |
 | Debug USB / probe | KitProg3 CMSIS-DAPv2, FW 2.82.1735 (serial is per board - discover.sh) | yes |
-| MCU, console, SW1, LED1-5, clocks | as kit-pse84-ai (vendor BSP 1.4.0, no overlay) | yes |
-| QWA309 buttons | silkscreen SW5 P17.5 (**verified**), SW6 P17.7 (not in BSP; run-time pull-up) | config yes (`pins?`); **read 0 permanently with the DVP camera plugged in** |
+| MCU, console, USER Button 1, LED1-5, clocks | as kit-pse84-ai (vendor BSP 1.4.0, no overlay) | yes |
+| QWA309 buttons | SW4 P17.5 (**verified**; rev1 PCB prints SW5), SW5 P17.7 (not in BSP; run-time pull-up) | config yes (`pins?`); **read 0 permanently with the DVP camera plugged in** |
 | Factory firmware | prints nothing on the KitProg3 UART; backup: `backup.sh tesaiot` (12 MB, ~35 s) | backed up |
 | Power cycle after flash | not needed for console apps (display firmware needs it) | yes |
 
@@ -29,9 +34,10 @@ does not (it is the 3.3 V SCB5 bus). **Never feed 3.3 V/5 V into P15.x analog in
 
 | Function | Pins / bus | Notes |
 | --- | --- | --- |
-| **SW5 / SW6** (rev1 silkscreen; SDK SW4 / SW5, older SW9/SW10) | P17.5 / P17.7, active low, internal pull-up, debounce ≥ 50 ms | = DVP camera RESET/PWDN nets; P17.5 is also USB-host VBUS enable. SW5 = P17.5 **verified [HW] 2026-10-10** |
-| Pots VR1..VR4 | P15.4..P15.7 = SAR ch 4..7, 12-bit, 0-1.8 V | **physical VR1 = P15.5, VR2 = P15.4** (silkscreen swap): knob map `{5,4,6,7}` - **verified [HW] 2026-10-10**; full turn measured only 0..~1400-1800 counts (open) |
-| Header I2C (A4/A5) | SCB5 P17.1 SDA / P17.0 SCL, 3.3 V | shared: display touch, QWIIC, mikroBUS ×3, OPTIGA Trust M @0x30, CapSense @0x08, LED matrix @0x10. CM55 owns it in SDK firmware; no cross-core lock |
+| **SW4 / SW5** (SDK production silkscreen; older SW9/SW10; rev1 PCB prints SW5/SW6) | P17.5 / P17.7, active low, internal pull-up, debounce ≥ 50 ms | = DVP camera RESET/PWDN nets; P17.5 is also USB-host VBUS enable. SW4 = P17.5 **verified [HW] 2026-10-10** |
+| SW2 .. SW14 | power switches (13, one part number; one cuts power to a header) [SDK `modgpio.c`] | not on MCU GPIO; not checked on our board |
+| Pots VR1..VR4 | P15.4..P15.7 = SAR ch 4..7, 12-bit, 0-1.8 V | **VR1 = P15.4, VR2 = P15.5** (schematic / SDK numbering; the PCBA silkscreen swaps the VR1/VR2 labels) - swap **verified [HW] 2026-10-10**; full turn measured only 0..~1400-1800 counts (open) |
+| Header I2C (A4/A5) | SCB5 P17.1 SDA / P17.0 SCL, 3.3 V | shared: display touch, QWIIC, mikroBUS ×3, OPTIGA Trust M @0x30, CapSense @0x08, LED matrix @0x10, panel MCU @0x45, touch @0x38; 100 kHz. CM55 owns it in SDK firmware; CM33 borrows it for OPTIGA via the TOUCH_PAUSE/RESUME handshake (below) |
 | Header UART D0/D1 | **SCB9** P15.0 RX / P15.1 TX, 115200 | not the console |
 | Header SPI D10..D13 | CS P9.0, MOSI P9.2, MISO P9.1, SCK P9.3 | owning SCB not confirmed; silkscreen "9.2" for CS is wrong |
 | Arduino D2..D9 | D2 P13.0, D3 P13.5, D4 P13.6, D5 P13.4, D6 P13.3, D7 P13.7, D8 P15.3, D9 P15.2 | **D2/D3 outputs do not latch** (erratum); P13.5 has no TCPWM |
@@ -40,8 +46,8 @@ does not (it is the 3.3 V SCB5 bus). **Never feed 3.3 V/5 V into P15.x analog in
 | CapSense BTN0/BTN1 + slider | PSoC 4000T, EZI2C @0x08 on SCB5; data `[btn0][btn1][slider]` | not GPIO |
 | DFR0522 16×8 RGB LED matrix | I2C @0x10 on SCB5 | no discrete GPIO LEDs on QWA309 |
 | CAN (SN65HVD230) | CANFD0 ch1, P16.2 RX / P16.3 TX, 500 kbit/s | shares a slide switch with RS-485; uses camera data pins (SDK disables the DVP camera) |
-| CS select switch | - | base-board I2C side (CapSense); **must be selected** for CapSense [HW, lab 2026-10-03]; does not change any MCU GPIO [HW 2026-10-10] |
-| CAM ON/OFF switch | - | **CAM ON frees SW5 (P17.5)**; CAM OFF (camera unpowered) clamps P17.5/P17.7 low; P17.7 stays low even with CAM ON [HW 2026-10-10]; does NOT free SCB5 |
+| CS select switch | - | base-board I2C side (CapSense); **must be selected** for CapSense [HW, lab 2026-10-03]; does not change any MCU GPIO [HW 2026-10-10]. Not in the SDK |
+| CAM ON/OFF switch | - | **CAM ON frees SW4 (P17.5)**; CAM OFF (camera unpowered) clamps P17.5/P17.7 low; P17.7 stays low even with CAM ON [HW 2026-10-10]; does NOT free SCB5 |
 | OPTIGA Trust M | I2C @0x30 on **SCB5** (P17.0/P17.1, 3.3 V) | SDK Dev Kit build sets `OPTIGA_I2C_ON_3V3_BUS` + `CYBSP_TRUSTM_I2C_SCL/SDA=P17_0/P17_1` (`proj_cm33_ns/Makefile`); the SCB0 default in its PAL is for the bare AI Kit |
 | mikroBUS ×3 / QWIIC | their I2C = the same SCB5 bus | other mikroBUS signals (SPI/UART/INT/PWM per socket) **not in the SDK sources** - ask / schematic |
 | Arduino connectors | J7 10-pin IOH, J8 8-pin POWER, J9 8-pin IOL, J10 6-pin ADC (schematic sheet 17) | A0-A3 reach J10 pins 1-4 and stop there (no MCU net); J8 pin 7 IOREF, VIN, RESET, AREF not connected |
@@ -52,8 +58,10 @@ does not (it is the 3.3 V SCB5 bus). **Never feed 3.3 V/5 V into P15.x analog in
 
 SCB5 (P17.0/P17.1, 3.3 V) carries display touch, QWIIC, mikroBUS ×3, OPTIGA @0x30, CapSense @0x08
 and the LED matrix @0x10. In the SDK firmware **CM55 owns it** (display/GFX task; LED matrix, CapSense
-via IPC to CM33) while **CM33_NS also drives it for OPTIGA - with no cross-core lock** (the SDK's
-known contention). Here: one owner core per app (`claims` SCB5), or `scb5-lock` (planned) when both
+via IPC to CM33) while **CM33_NS also drives it for OPTIGA**, serialised by an IPC handshake per
+transaction [SDK `ipc_communication.h`, `ipc_hsm_handler.c`]: OPTIGA mutex -> `IPC_CMD_TOUCH_PAUSE`
+(0xD6, CM55 stops touch/CapSense polling) -> ~50 ms settle -> OPTIGA I/O -> `IPC_CMD_TOUCH_RESUME`
+(0xD7, CM55 re-inits SCB5 and touch) -> release. Here: one owner core per app (`claims` SCB5), or `scb5-lock` (planned) when both
 cores need it. The SDK warns that a CM33 direct-I2C CapSense backend reads the wrong bus on a QWA309
 board - CapSense is on SCB5, not SCB0.
 

@@ -1,6 +1,6 @@
 ---
 name: psoc-e84-ai-kit
-description: Hardware pack for the Infineon PSOC Edge E84 AI Kit (KIT_PSE84_AI) used on its own, board id kit-pse84-ai - on-board component inventory (SW1, LED1/LED2, RGB LED, console UART, BMI270, DPS368, SHT40, BMM350, BGT60TR13C radar, PDM + analog mics, TLV320DAC3100 audio DAC, CYW55513 Wi-Fi/BT, QSPI NOR + octal PSRAM, MIPI-DSI, USB-C camera) with pins, buses and addresses, plus its bsp components and their C APIs. Use together with pse84-firmware when writing, reviewing or porting hardware code for the AI Kit SoM. Base-board (QWA309 / TESAIoT) parts are not here - see qwa309.
+description: Hardware pack for the Infineon PSOC Edge E84 AI Kit (KIT_PSE84_AI) used on its own, board id kit-pse84-ai - on-board component inventory (USER Button 1, LED1/LED2, RGB LED, console UART, BMI270, DPS368, SHT40, BMM350, BGT60TR13C radar, PDM + analog mics, TLV320DAC3100 audio DAC, CYW55513 Wi-Fi/BT, QSPI NOR + octal PSRAM, MIPI-DSI, USB-C camera) with pins, buses and addresses, plus its bsp components and their C APIs. Use together with pse84-firmware when writing, reviewing or porting hardware code for the AI Kit SoM. Base-board (QWA309 / TESAIoT) parts are not here - see qwa309.
 ---
 
 # PSOC Edge E84 AI Kit - SoM pack
@@ -27,7 +27,7 @@ MCU I/O is **1.8 V** except ports **P16/P17 (3.3 V)**. "Fitted?" = populated on 
 | Component (ref) | Interface / pins | Addr | Fitted? | Driver lib (Infineon) | bsp component |
 | --- | --- | --- | --- | --- | --- |
 | PSE846GPS2DBZC4A: CM55 400 MHz + U55 NPU, CM33 200 MHz; RRAM 512 KB, SRAM 1 MB, SoCMEM 5 MB | - | - | yes | BSP / PDL | `ai-kit-board`, `cm55-board` |
-| User button SW1 | P7.0, active low (SW2 = RESET) | - | yes | PDL GPIO | `ai-kit-board` (verified) |
+| USER Button 1 (`CYBSP_USER_BTN1`) | P7.0, active low | - | yes | PDL GPIO | `ai-kit-board` (verified) |
 | LED1 green / LED2 blue | P10.7 / P10.5, active high | - | yes | PDL GPIO | `ai-kit-board` (verified) |
 | RGB LED3 R/G/B | P20.6 / P20.4 / P20.5, active high, TCPWM0 capable | - | yes | PDL TCPWM | `ai-kit-board` (GPIO), `led-rgb-pwm` |
 | Console (KitProg3 USB-UART, J1) | SCB2 RX P6.5 / TX P6.7, 115200 8N1 | - | yes | PDL SCB | `ai-kit-board` (verified) |
@@ -90,8 +90,9 @@ J16 + power-cycle (`display-dsi`), camera on J2 (`camera-usb-uvc`).
 
 ## Quick reference
 
-- **SW1** = user button `CYBSP_USER_BTN1` P7.0, active low; **SW2 = RESET** (the TESAIoT SDK docs
-  say "SW2" for the user button - wrong; trust the silkscreen).
+- **USER Button 1** = `CYBSP_USER_BTN1` (= `CYBSP_SW1`) P7.0, active low. Name from the TESAIoT SDK
+  (hardware reference, owner decision 2026-12-19); firmware reports it as `USER_BTN1`. The SDK avoids
+  the silkscreen name because "SW2" also names QWA309 power switches.
 - Polarity from the BSP (`CYBSP_LED_STATE_ON`, `CYBSP_BTN_PRESSED`); LED2 has no TCPWM route.
 - KitProg3 on USB-C **J1** (J2 = MCU USB); its USB-I2C bridge sits on the sensor bus SCB0.
 - Use silkscreen names with users (`BTN_LABELS`), never macro names.
@@ -103,6 +104,6 @@ J16 + power-cycle (`display-dsi`), camera on J2 (`camera-usb-uvc`).
   `hw_settings`.
 - Code that touches QWA309 parts belongs in the `qwa309` pack, never here.
 - Implement behind the header in `files/`; wrap the Infineon library (listed in `mtb_deps`) rather
-  than re-writing it; TESAIoT SDK source only as a guideline (`guideline` field).
+  than re-writing it; TESAIoT SDK code only as a guideline (`guideline` field); its hardware facts are the reference.
 - Status `planned` → `built` (0-warning build) → `verified` (tested on the AI Kit; record it in the
   manifest and the board README verification log).

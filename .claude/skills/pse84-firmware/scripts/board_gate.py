@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Board-scope gate: a board can only use the parts of the hardware packs it is made of. The bare
 PSOC Edge E84 AI Kit (board id kit-pse84-ai, pack psoc-e84-ai-kit) cannot reach the parts of the
-QWA309 base board (pack qwa309: pots, SW5/SW6, LED matrix, CapSense, headers, CAN, OPTIGA ...);
+QWA309 base board (pack qwa309: pots, SW4/SW5, LED matrix, CapSense, headers, CAN, OPTIGA ...);
 requests and apps that need them must target a board that has the base board (tesaiot).
 
 Data (scripts/packs.py): each pack's pack.json (kind, group, board names) + parts.json (parts,

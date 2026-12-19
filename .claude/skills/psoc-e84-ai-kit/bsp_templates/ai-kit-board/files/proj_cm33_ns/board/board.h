@@ -21,18 +21,19 @@
      * AI-Kit I/O from the BSP, plus the base-board buttons configured at run time. */
     #define BOARD_NAME          "tesaiot"
     #define BOARD_HAS_QWA309    (1)
-    /* btn1 = AI Kit SW1 (P7.0); btn2/btn3 = QWA309 rev1 silkscreen SW5 (P17.5, verified
-     * 2026-10-10) / SW6 (P17.7, from the photo - masked while the camera holds PWDN low).
-     * The SDK calls them SW4/SW5. The QWA309 also has push buttons SW1/SW2 - not on MCU GPIO. */
-    #define BOARD_BTN_NAMES     "SW1", "SW5", "SW6"
+    /* Names follow the TESAIoT SDK (hardware reference): btn1 = AI Kit "USER Button 1"
+     * (CYBSP_USER_BTN1, P7.0; reported as USER_BTN1); btn2/btn3 = QWA309 SW4 (P17.5) / SW5
+     * (P17.7) - DVP camera RESET/PWDN nets, read pressed while the camera holds them low.
+     * QWA309 SW2..SW14 are power switches, not on MCU GPIO. */
+    #define BOARD_BTN_NAMES     "USER_BTN1", "SW4", "SW5"
     #define BOARD_LED_NAMES     "LED1", "LED2", "RGB_RED", "RGB_BLUE", "RGB_GREEN"
 
 #elif defined(BOARD_KIT_PSE84_AI)
     /* Infineon PSOC Edge E84 AI Kit, on-board I/O only.
-     * CYBSP_USER_BTN1 = CYBSP_SW1 = user button P7.0, silkscreen "SW1" on the
-     * kit in our lab (SW2 there is RESET; TESAIoT SDK docs say "SW2" - trust the board). */
+     * CYBSP_USER_BTN1 = CYBSP_SW1 = user button P7.0, "USER Button 1" in the TESAIoT SDK
+     * (hardware reference; the SDK avoids the silkscreen name). Reported as USER_BTN1. */
     #define BOARD_NAME          "kit-pse84-ai"
-    #define BOARD_BTN_NAMES     "SW1"
+    #define BOARD_BTN_NAMES     "USER_BTN1"
     #define BOARD_LED_NAMES     "LED1", "LED2", "RGB_RED", "RGB_BLUE", "RGB_GREEN"
 
 #else
@@ -65,7 +66,7 @@ const char *board_led_name(uint32_t idx);         /* silkscreen / user name     
 /* User buttons, index 0..board_button_count()-1 (BTN1 = index 0) */
 uint32_t    board_button_count(void);
 bool        board_button_is_pressed(uint32_t idx);  /* raw, not debounced      */
-const char *board_button_name(uint32_t idx);        /* silkscreen name, "SW2"  */
+const char *board_button_name(uint32_t idx);        /* SDK name, "USER_BTN1" */
 const char *board_button_pin(uint32_t idx);         /* e.g. "P17.5"            */
 /* Diagnostics: "drive=<dm> hsiom=<n> in=<0|1> out=<0|1>" of the button pin */
 const char *board_button_diag(uint32_t idx);
