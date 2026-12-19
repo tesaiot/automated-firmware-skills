@@ -1,152 +1,118 @@
-# TESAIoT - AI-assisted firmware workflow for PSOC Edge E84
+# TESAIoT firmware development
 
-Claude Code skill and hardware notes for the **TESAIoT (TESA AIoT E84) Dev Kit**, which is an
-Infineon **PSOC Edge E84 AI Kit** (KIT_PSE84_AI) on the TESA **QWA309** base board. Workflow:
-ModusToolbox project → AI-assisted code → build → flash → UART test, with a gate at every stage.
-You can switch to VS Code at any point.
+[ภาษาไทย](README.th.md)
 
-Instance of [automated-firmware-skills](https://github.com/vsupacha/automated-firmware-skills),
-scoped to this hardware. Poster for the 4 Oct 2026 session: [images/TESAIoT poster Oct 4th.jpg](images/TESAIoT%20poster%20Oct%204th.jpg).
+Develop firmware for the Infineon PSOC Edge E84 AI Kit or TESAIoT Dev Kit with Claude Code or ChatGPT. The repository's `SKILL.md` files guide the assistant in selecting board packs, hardware drivers, middleware, and test apps, then assembling and verifying a ModusToolbox project. The scripts also run directly in Git Bash. [Firmware workflow skill](.claude/skills/pse84-firmware/SKILL.md)
 
-## Approach: bottom-up firmware with AI-assisted components
+**Build policy.** Build with the Infineon vendor BSP and this repository's components. Use the TESAIoT SDK firmware as the hardware reference and its source as implementation guidance. Never build the SDK or add it as a build dependency in this project. [Project guidance](CLAUDE.md)
 
-This repo builds firmware **bottom-up**, one layer at a time, each proven on the board before the
-next one goes on top:
+| Board ID | Choose it for |
+| --- | --- |
+| `kit-pse84-ai` | The bare Infineon AI Kit, including its on-module LEDs and sensors. |
+| `tesaiot` | The AI Kit on a QWA309 base board, including base-board pots, CapSense and the LED matrix. |
 
-1. **Bring-up**: tools, project, build, flash, UART test (hello-world, blink, push-to-light).
-2. **bsp**: hardware components (`bsp_templates/`): pins and drivers behind small C APIs.
-3. **exec**: execution model and inter-core IPC (`exec_templates/`): bare-metal, FreeRTOS,
-   CM33↔CM55.
-4. **func**: middleware and custom logic (`func_templates/`): LVGL, sensor processing,
-   connectivity, ML.
-5. **app**: a thin `main.c` that wires the components, plus a UART test spec.
+**Board-scope gate.** QWA309 parts such as the pots and base-board SW4 require `tesaiot`. Claude Code's project hook blocks prompts that request those parts on `kit-pse84-ai`. The create, build, and compile checks also enforce board scope. For a discussion-only prompt, add `#board-ok` to skip the prompt hook. The firmware checks still apply. [Board-scope gate details](.claude/skills/pse84-firmware/SKILL.md#board-scope-pin-claim-and-hardware-setting-gates)
 
-The AI's job is to **customize code templates into components and integrate them**. It picks or
-writes components, checks them (`components.py check`: dependencies, one exec model per core,
-board parts), wires them in the app layer, then builds, flashes and tests behind gates.
+## Choose how to work with the assistant
 
-**The TESAIoT SDK is never used to build firmware.** Its bento templates, MicroPython
-firmware, modified BSP 1.2.0 and ModusToolbox 3.6 build are a top-down, application-first design,
-a different concept from this repo. Its source code (and its docs) may be read as a **guideline**
-when preparing a component template. Rewrite the code into this repo's layers (bsp / exec /
-func), use the vendor BSP 1.4.0 + ModusToolbox 3.9, cite the source path in the component's
-`source` field and respect its licence. Pins still come only from the board sheets.
+| Path | What to do |
+| --- | --- |
+| **Claude Code** | Open Claude Code in `automated-firmware-skills/` so it can use the tracked skills and project prompt hook. Give it the board, requested behavior, and acceptance tests. [Project guidance](CLAUDE.md) |
+| **ChatGPT** | Give ChatGPT access to the firmware repository in its workspace, or share `.claude/skills/pse84-firmware/SKILL.md` and the linked board and component references for the task. Ask it to follow the project scripts. If it cannot run them on the development PC, use the commands it prepares in local Git Bash. [Firmware workflow skill](.claude/skills/pse84-firmware/SKILL.md) |
+| **VS Code handoff** | Ask the assistant to initialize the ModusToolbox project and integrate the selected hardware drivers and middleware. Then take over application coding, build, and debugging in the generated VS Code workspace. [VS Code handoff](#hand-off-to-vs-code) |
 
-## Dev tools
+For an end-to-end task, the assistant can continue through application code, build, and UART verification when it has the toolchain and board access. Approve each flash before programming. [Prompt examples](docs/firmware-prompt-examples.md)
 
-| Tool | Version used | Notes |
+## TESAIoT repositories and firmware options
+
+The Thai Embedded Systems Association (TESA) publishes TESAIoT hardware, firmware, and platform projects through its GitHub organization. The Git origin for this checkout is `tesaiot/automated-firmware-skills`, which adapts the upstream workflow to the TESAIoT Dev Kit. [TESAIoT on GitHub](https://github.com/tesaiot) · [Firmware workflow repository](https://github.com/tesaiot/automated-firmware-skills) · [Upstream workflow](https://github.com/vsupacha/automated-firmware-skills)
+
+| Development path | When to choose it | Start here |
 | --- | --- | --- |
-| ModusToolbox (tools + Project Creator, Device Configurator) | 3.9 | `~/ModusToolbox/tools_3.9` |
-| ModusToolbox Programming Tools (OpenOCD, fw-loader) | 1.9 | KitProg3 flashing and debug |
-| Arm GNU toolchain | 14.2.1 | installed with ModusToolbox |
-| Edge Protect Security Suite | 2.3.0 | signs the secure CM33 image |
-| VS Code + **Infineon ModusToolbox for VS Code** (`infineonag.modustoolbox-for-vscode`) | 1.141 / 1.12.0 | the IDE path: build, program and multi-core debug |
-| Git for Windows (Git Bash), Python 3 + pyserial | 2.50 / 3.12 / 3.5 | the scripts run in Git Bash |
+| **Automated Firmware Skills** | Develop bottom-up firmware in C from board packs, components, and test apps. Use ModusToolbox with the vendor BSP and run the repository's create, build, and UART verification workflow. | [Build your first app](#build-your-first-app) · [Development lifecycle](docs/development-lifecycle.md) |
+| **TESAIoT Dev Kit Firmware Stack & SDK** | Start from the integrated Dev Kit firmware stack. Choose the C-only ModusToolbox template or the ModusToolbox template with MicroPython. The SDK also provides C examples, API documentation, and prebuilt firmware. | [SDK repository](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) · [SDK documentation](https://tesaiot.github.io/tesaiot-pse84-devkit-sdk/) |
+| **TESAIoT Dev Kit Zephyr BSP + UI** | Use this **Developer Preview** for Zephyr application, BSP, or driver work. It uses `west` and the Zephyr SDK, with Dev Kit support for the DSI display, touch, sensors, Wi-Fi, and an LVGL simulator that runs without the board. Check feature status before choosing it. | [Zephyr repository](https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr) · [Feature status](https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr#status) |
 
-Newer set run on hardware 2026-11-19 (hello-world 9/9, blink 6/6; push-to-light 15/16, USER_BTN1/SW4
-presses gave no EVT - open): Programming Tools 2.0,
-Edge Protect 2.4.0, vendor BSP 1.5.0.1211 (profiles still pin 1.4.0 until the rest is re-run; see
-the `tesaiot` verification log and `pse84-firmware/reference/tools.md`).
+For SDK or Zephyr development, work in the selected project's own checkout and follow its setup, build, and programming instructions. The SDK offers `bento-firmware-template-mtb-only` for C and `bento-firmware-template-mtb-mpy` for C with MicroPython. In this workflow repository, the SDK firmware remains the hardware reference under the build policy above. [SDK project templates](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk) · [Zephyr quick start](https://github.com/tesaiot/tesaiot-pse84-devkit-zephyr#quick-start)
 
-Stage 1 (`check_tools.sh tesaiot`) checks all of these. Keep the repo path free of spaces and Thai
-characters. If it sits in Dropbox, pause sync while getlibs/build run.
+Explore examples across firmware, middleware, and applications in the Developer Hub, a self-hosted IoT platform in Community Edition, and open embedded-systems courseware in the TESA Qualification Program. [Developer Hub](https://github.com/tesaiot/developer-hub) · [Community Edition](https://github.com/tesaiot/tesaiot-community-edition) · [TESA Qualification Program](https://github.com/tesaiot/tesa-qualification-program)
 
-## Quick start
+## Set up your workstation
 
-1. Open this folder in Claude Code. The project skill `.claude/skills/pse84-firmware` loads
-   automatically; ask "ขอวิธีใช้หน่อย" or "how do I use this?" for its command menu.
-2. Plug in the kit's **debug USB-C J1** (KitProg3, on the AI Kit), not J2.
-3. Ask in your own words, for example: "check my tools for tesaiot", "create a blink app for
-   tesaiot and build it", "open it in VS Code", "flash it and run the test". Claude asks before
-   every flash.
+1. Use Git for Windows (Git Bash), Python 3.10+ with `pyserial`, ModusToolbox 3.9 with Project Creator and Device Configurator, Programming Tools, Arm GNU GCC, and the Edge Protect Security Suite. For the VS Code handoff, install VS Code and the Infineon ModusToolbox extension (`infineonag.modustoolbox-for-vscode`). [Tool versions and path overrides](.claude/skills/pse84-firmware/reference/tools.md)
+2. Keep the repository, writable app workspace, and ModusToolbox paths ASCII-only, with no spaces or Thai characters. Set `PSE84_WS` in the shell or in the gitignored `pse84.local.env`. On a Dropbox checkout, prefer an app workspace outside Dropbox. If you build in a synced folder, let Dropbox finish syncing, pause it during `getlibs` and builds to avoid file locks, and resume it afterward. Rediscover probe and serial settings on each PC. [Workspace configuration](.claude/skills/pse84-firmware/scripts/env.sh)
+3. Start Git Bash in this repository directory and use the same directory as the assistant's working directory when it can access the files. [Project guidance](CLAUDE.md)
 
-Bring-up demos (templates), in order: **hello-world** (UART), **blink** (LED1), **push-to-light**
-(console LED commands; each button toggles its LED). Generated apps go to `apps/`. That folder is
-git-ignored: it holds the projects, `mtb_shared`, and your PC's probe serial and COM port.
+The board profiles expect vendor BSP 1.4.0. Project Creator selected BSP 1.5.0.1211 in the November 2026 bring-up, using Programming Tools 2.0, GCC 14.2.1, and Edge Protect 2.4.0. Check the BSP, dependencies, and tool versions recorded for your build. [BSP reproducibility finding](docs/architecture-review.md#findings)
+
+On 19 November 2026, the TESAIoT UART results were `hello-world` 9/9, `blink` 6/6, and `push-to-light` 15/16. A separate observation confirmed LED1 blinking. During the interactive `push-to-light` check, presses of AI Kit `USER_BTN1` (P7.0, marked SW1 on the tested AI Kit) and QWA309 SW4 (P17.5, marked SW5 on rev1) produced no `EVT`. The issue remains open. [Board verification log](.claude/skills/qwa309/boards/tesaiot/README.md#verification-log)
+
+## Build your first app
+
+The following Git Bash example uses a writable `C:/pse84-ws/apps`. Change the workspace and board ID to match your setup. A board is optional until the bench steps.
+
+```bash
+FW=.claude/skills/pse84-firmware/scripts
+export PSE84_WS=C:/pse84-ws/apps
+BOARD=kit-pse84-ai
+APP="$PSE84_WS/hello-dev"
+
+bash "$FW/check_tools.sh" "$BOARD" &&
+  bash "$FW/new_app.sh" "$BOARD" hello-dev "$PSE84_WS" hello-world \
+    --scope cm33 --model cm33=baremetal &&
+  bash "$FW/build.sh" "$APP"
+```
+
+Expect `Created ...` and `BUILD: PASS`. The build produces `build/app_combined.hex` and `build/manifest.txt` under the app directory. [Creation and BSP configuration](.claude/skills/pse84-firmware/reference/project.md)
+
+## Hand off to VS Code
+
+Choose the board, template, core models, and compatible hardware drivers and middleware. The assistant uses `new_app.sh` to initialize them. Add compatible components to the template with `--components` as needed. Once it reports `Created ...`, run `bash "$FW/open_ide.sh" "$APP"` to open the generated `.code-workspace`. Continue writing, building, and debugging your application in VS Code. Run `build.sh` when you need the workflow's build manifest, and use the scripted flash path below for the manifest and board identity checks. [VS Code handoff script](.claude/skills/pse84-firmware/scripts/open_ide.sh) · [Project setup prompt](docs/firmware-prompt-examples.md)
+
+## Run it on the board
+
+1. Connect the AI Kit's **debug USB-C J1**. Run `bash "$FW/discover.sh" "$BOARD"` and confirm `IDENTITY: PASS` and the saved bench entry. With multiple probes, pass `--serial` for the intended board.
+2. Preserve any existing firmware you need to restore. Once programming the identified board and image is approved, run `bash "$FW/flash.sh" "$APP" --yes`. Wait for `FLASH: PASS` and follow any `ACTION: POWER_CYCLE` message. The scripted path checks the build manifest and board identity. [Flash and recovery](.claude/skills/pse84-firmware/reference/build-flash-test.md)
+3. Close serial monitors and dashboards that hold the port, then run the UART test from the same shell. Expect `READY` and a passing result.
+
+```bash
+python "$FW/serial_test.py" auto "$APP/tests/hello_world.json" \
+  "$APP/logs/test-hello-world.log" --board "$BOARD" --wait-port 60
+```
+
+For first bring-up, continue with `blink` to check LED1 and `push-to-light` to check console I/O and physical buttons. Each template specifies its supported core scope and execution model. See the template table for exact names, attachment requirements and test files. [Template matrix](docs/firmware-reference.md#application-template-matrix)
+
+## Example prompt for extending blink
+
+Ask your coding assistant to make the blink period configurable.
+
+> Start from `blink` on `kit-pse84-ai` with CM33 bare metal. Keep the 500 ms default and add a UART command `period <ms>` that accepts integers from 100 to 2000. Report the active setting in `info` and reject invalid input while keeping the prior setting. Extend `tests/blink.json` to cover the default, a valid update, an invalid update, and continued `BLINK` output. Include a separate observation of LED1 at the updated rate when a board is available.
+
+For more examples covering buttons, sensors, QWA309, dual-core firmware, and LVGL, see [firmware-prompt-examples.md](docs/firmware-prompt-examples.md).
+
+## Develop and maintain firmware
+
+| I need to | Start here |
+| --- | --- |
+| Ask an assistant to extend a working test app | [Firmware development prompt examples](docs/firmware-prompt-examples.md) |
+| Plan a change, develop it, review it, or prepare a release handoff | [Development lifecycle](docs/development-lifecycle.md) |
+| Find hardware facts, choose a driver, or trace firmware data to the app and UART | [Hardware-to-app reference](docs/firmware-reference.md) · [Hardware source policy](docs/hardware/README.md) |
+| Understand the host pipeline, core roles and IPC | [Software architecture](docs/software-architecture.md) · [Architecture review](docs/architecture-review.md) |
+| Find available components or add a component | [Component catalog](docs/components.md) · [Manifest schema](.claude/skills/pse84-firmware/reference/components.md) |
+| Diagnose hardware, UART, sensor, or display behavior | [Troubleshooting](.claude/skills/pse84-firmware/reference/troubleshooting.md) · [Sensor debug](.claude/skills/sensor-debug/SKILL.md) · [UI designer](.claude/skills/ui-designer/SKILL.md) |
+| Find known gaps and planned work | [Backlog](docs/jobs-to-be-done.md) |
+
+Track reusable changes in the board packs or templates. Generated apps, build artifacts, bench data, flash backups, and local configuration are workspace files.
 
 ## Hardware
 
-Details and sources are in the skill's board sheets:
-[kit-pse84-ai](.claude/skills/psoc-e84-ai-kit/boards/kit-pse84-ai/README.md) and
-[tesaiot](.claude/skills/qwa309/boards/tesaiot/README.md). The **TESAIoT SDK firmware is the
-hardware reference** (pins and names; owner decision 2026-12-19), with the vendor
-BSP `KIT_PSE84_AI` 1.4.0 and the Infineon kit guide
-(they quote schematic QWA309 V3_P1).
+Use the board sheets for pins, names, buses and wiring notes, including the QWA309 camera and SCB5 switch interactions. [AI Kit board sheet](.claude/skills/psoc-e84-ai-kit/boards/kit-pse84-ai/README.md) · [TESAIoT board sheet](.claude/skills/qwa309/boards/tesaiot/README.md)
 
-### PSOC Edge E84 AI Kit (the SoM)
+**Rev1 pinout warning.** The image in `images/` shows incorrect assignments for the pots, D0–D9, buttons, and A0–A5. Use the board sheets for wiring and firmware. [Rev1 pinout image](images/TESAIoT%20Dev%20Kit%20rev1%20pinout.jpg) · [Pin-by-pin cross-check](docs/hardware/tesaiot-pinout-crosscheck.md)
 
-| Item | Value |
-| --- | --- |
-| MCU | `PSE846GPS2DBZC4A` (E84, EPC2): Cortex-M55 400 MHz + Ethos-U55 NPU, Cortex-M33 200 MHz (secure + non-secure) |
-| Memory | RRAM 512 KB, SRAM 1 MB, SoCMEM 5 MB; QSPI NOR 512 Mb S25HS512T (XIP 0x60000000); octal PSRAM 128 Mb S70KS1283 |
-| I/O voltage | **1.8 V** on all ports except P16/P17 (3.3 V) |
-| Debug | KitProg3 on **USB-C J1**: SWD + USB-UART console (SCB2, P6.5 RX / P6.7 TX, 115200 8N1). MCU USB-HS is on J2 |
-| User I/O | **USER Button 1** P7.0 (active low; SDK name, firmware `USER_BTN1`); LED1 green P10.7, LED2 blue P10.5, RGB LED red/blue/green P20.6/P20.5/P20.4 (active high) |
-| Sensors | BMI270 IMU (I2C 0x68), DPS368 pressure (0x77), SHT40 temp/humidity (0x44) on SCB0 P8.0/P8.1 (1.8 V); BMM350 magnetometer on I3C P3.0/P3.1 |
-| Radar / audio | BGT60TR13C 60 GHz radar (SPI SCB3, P21.4-P21.7); 2 PDM mics (P8.5/P8.6); 2 analog mics (P14.x); TLV320DAC3100 audio DAC @0x18 (I2S TDM0), speaker connector J8 not fitted |
-| Wireless | CYW55513 Wi-Fi 6 + Bluetooth 5.4 (SDIO + HCI UART SCB4) |
-| Display / camera | MIPI-DSI J10 (R-Pi 15-pin; touch/5 V header J16 not fitted); 3.3 V I2C SCB5 P17.0 SCL / P17.1 SDA; camera = 0.3 MP USB (UVC) on J2 from kit Rev *A (DVP header J14 only before Rev *A, nets P16.x/P17.x) |
+## Credits and license
 
-### QWA309 base board (TESAIoT)
-
-| Item | Value |
-| --- | --- |
-| Buttons | **SW4/SW5** (SDK names; rev1 PCB prints SW5/SW6) on P17.5/P17.7, active low with pull-up. **These are the DVP camera RESET/PWDN nets:** CAM OFF clamps both to "pressed"; CAM ON frees SW4, SW5 still reads low with the camera fitted. SW2..SW14 are power switches (SDK) |
-| Pots VR1..VR4 | P15.4..P15.7 (SAR ch 4..7, 0-1.8 V); the PCBA silkscreen swaps the VR1/VR2 labels |
-| Arduino header | D0/D1 UART SCB9 P15.0/P15.1 · D2 P13.0 · D3 P13.5 · D4 P13.6 · D5 P13.4 · D6 P13.3 · D7 P13.7 · D8 P15.3 · D9 P15.2 · D10-D13 SPI P9.0 CS / P9.2 MOSI / P9.1 MISO / P9.3 SCK · A4/A5 = I2C P17.1/P17.0. A0-A3, VIN, AREF not connected |
-| On the header I2C (SCB5, 3.3 V) | CapSense buttons + slider (PSoC 4000T @0x08), DFRobot 16×8 RGB LED matrix (@0x10), OPTIGA Trust M (@0x30), mikroBUS ×3, QWIIC |
-| Other | CAN transceiver (P16.2/P16.3), RS-485, CS select switch (ON is needed for CapSense, but on an affected board ON holds SCB5 low; with OFF the LED matrix, touch and panel MCU still answer - check the board sheet), CAM ON/OFF switch |
-
-> **Board-scope gate:** the base-board parts above exist only on the TESAIoT Dev Kit. A request
-> that asks for them on the bare PSOC Edge E84 AI Kit is blocked when you send it (project hook in
-> `.claude/settings.json`), and again when an app is created, built or compiled. Name the board
-> `tesaiot` instead, or add `#board-ok` to a prompt that only discusses it. Details: the skill's
-> `SKILL.md`, section "Board-scope gate".
-
-> The [rev1 pinout image](images/TESAIoT%20Dev%20Kit%20rev1%20pinout.jpg) has wrong pins (pots,
-> D0-D9, buttons, A0-A5). Use the tables above. Row-by-row check:
-> [docs/hardware/tesaiot-pinout-crosscheck.md](docs/hardware/tesaiot-pinout-crosscheck.md).
-
-### Links
-
-- TESAIoT SDK (reference only, never built here; see Approach): <https://github.com/tesaiot/tesaiot-pse84-devkit-sdk> · docs: <https://tesaiot.github.io/tesaiot-pse84-devkit-sdk/>
-- Infineon KIT_PSE84_AI kit guide: <https://www.infineon.com/assets/row/public/documents/30/44/infineon-kit-pse84-ai-user-guide-usermanual-en.pdf>
-- BSP: <https://github.com/Infineon/TARGET_KIT_PSE84_AI> · code examples: <https://github.com/orgs/Infineon/repositories?q=mtb-example-psoc-edge>
-
-## Where things are
-
-| Path | What | Who reads it |
-| --- | --- | --- |
-| [.claude/skills/pse84-firmware/](.claude/skills/pse84-firmware/SKILL.md) | **engine** skill: scripts, `exec_templates/` (core scopes cm33 / dual / cm55 + IPC), `func_templates/`, app `templates/` (incl. `sensors`), references | the agent (and you, for manual runs) |
-| [.claude/skills/web-wizard/](.claude/skills/web-wizard/SKILL.md) | **browser forms** instead of one-by-one console questions: new-app wizard (board, template, scope + bare metal/FreeRTOS per core, IPC, hardware, options, next step - gates checked live) and a generic question form | the agent when several choices are pending |
-| [.claude/skills/sensor-debug/](.claude/skills/sensor-debug/SKILL.md) | **PC-side sensor debugging**: `sensor_debug.py` drives the running app's console over the KitProg3 UART (diag, limits, sweeps, before/after stimulus tests, error-code table) and, on request, a live browser view of the readings (`sensor_dash.py`); never flashes | the agent while debugging / verifying sensors |
-| [.claude/skills/psoc-e84-ai-kit/](.claude/skills/psoc-e84-ai-kit/SKILL.md) | **SoM pack**: AI Kit on its own - board `kit-pse84-ai`, pins, `parts.json`, `bsp_templates/` | the agent, for AI Kit hardware code |
-| [.claude/skills/qwa309/](.claude/skills/qwa309/SKILL.md) | **base-board pack**: QWA309 - board `tesaiot`, base-board parts, pin conflicts, switch settings, `bsp_templates/` | the agent, for base-board hardware code |
-| `.claude/skills/<pack>/boards/<id>/` | **verified** board facts: `board.env` + `README.md` (pins, quirks, verification log) | the agent while writing `board.c` and flashing |
-| [Software architecture](docs/software-architecture.md) and [architecture review](docs/architecture-review.md) | Host workflow, firmware runtime, and review findings | Developers and maintainers |
-| [docs/components.md](docs/components.md) | component catalog: implemented, planned, bring-up order | people + the agent when composing |
-| [docs/hardware/](docs/hardware/README.md) | hardware research: sources, pinout-image cross-check, open questions | people; the agent only when asked to verify something |
-| [docs/jobs-to-be-done.md](docs/jobs-to-be-done.md) | backlog | maintainers |
-| `images/` | pinout diagram (rev1, see warning) and poster | people |
-| `apps/`, `keepout/` | local only, never committed | - |
-
-A future SoM or base board = one more pack folder next to these; the engine finds it through
-`pack.json` and needs no change.
-
-**Why board facts live in the skill and the cross-check lives in docs:** the agent writes pin code
-from whatever the skill tells it, so the skill holds only facts proven by the BSP, the schematic or
-a test on the board. Unresolved claims stay in `docs/` so the agent can't generate code against a
-wrong pin. Once an item is verified, it moves into the skill's board sheet.
-
-## Acknowledgements
-
-- **E84_TouchUI** (WheelSense project, TESA team, MIT) - <https://github.com/NnopponS/WheelSense_Project/tree/prototype/tesaIoT-hackathon/firmware/E84_TouchUI>. Ideas and patterns reused here,
-  rewritten into this repo's components (never built on top of it): Windows-safe library patching
-  instead of bash PREBUILD, BMM350 address fallback, JSON-lines telemetry support in `sensor-debug`,
-  the pitfalls list in `pse84-firmware/reference/troubleshooting.md`. Planned next from the same
-  project: display/LVGL stack, Wi-Fi + MQTT, TFLM on Ethos-U55 (see `docs/jobs-to-be-done.md`).
-- Infineon ModusToolbox code examples and driver libraries (cited per component in `source`).
-
-## License
-
-MIT for the skill (see its source repo). Vendor files fetched into `apps/` keep their own licenses.
+- The firmware workflow is based on the MIT-licensed upstream project. [automated-firmware-skills](https://github.com/vsupacha/automated-firmware-skills)
+- The TESA team's MIT-licensed E84_TouchUI work in WheelSense informed Windows-safe library patching, BMM350 address fallback, JSON-lines telemetry in `sensor-debug`, and the troubleshooting notes. [E84_TouchUI](https://github.com/NnopponS/WheelSense_Project/tree/prototype/tesaIoT-hackathon/firmware/E84_TouchUI)
+- The TESAIoT Dev Kit SDK firmware provides the hardware reference for board pins, buses, addresses, and part names. [TESAIoT SDK](https://github.com/tesaiot/tesaiot-pse84-devkit-sdk)
+- Infineon provides the vendor BSP, example code, and driver libraries. Component manifests record source references. Fetched vendor files retain their own licenses. [Infineon vendor BSP](https://github.com/Infineon/TARGET_KIT_PSE84_AI)

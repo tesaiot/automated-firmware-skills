@@ -1,17 +1,21 @@
 # TESAIoT software architecture
 
-The TESAIoT repository generates and validates firmware for the Infineon PSOC Edge E84 AI Kit and the TESAIoT Dev Kit, which adds the QWA309 base board. The PC-side workflow selects and assembles firmware components, and the resulting ModusToolbox project runs on the E84. The firmware uses Infineon's vendor BSP and library dependencies. The TESAIoT SDK provides design reference material for component development. [Project README](../README.md) · [Project guidance](../CLAUDE.md)
+[ภาษาไทย](software-architecture.th.md)
+
+The TESAIoT repository generates and validates firmware for the Infineon PSOC Edge E84 AI Kit and the TESAIoT Dev Kit, which adds the QWA309 base board. Claude Code or ChatGPT follows the repository's `SKILL.md` guidance to select and assemble components into a ModusToolbox project for the E84. Builds use Infineon's vendor BSP and local components. The TESAIoT SDK firmware defines hardware names and mappings. Its source provides implementation guidance, and the SDK stays out of this project's builds. [Firmware workflow skill](../.claude/skills/pse84-firmware/SKILL.md) · [Project guidance](../CLAUDE.md)
 
 ## System boundaries
 
 ```mermaid
 flowchart TB
-    developer["Developer / Claude Code"] --> engine["Shell and Python firmware workflow"]
+    developer["Claude Code or ChatGPT"] --> engine["Shell and Python firmware workflow"]
+    skill["SKILL.md guidance"] --> developer
     wizard["Local project wizard"] --> engine
     inputs["Board packs and C templates"] --> engine
     engine --> project["Generated ModusToolbox project"]
     vendor["Infineon tools, BSP and libraries"] --> project
-    project --> image["Signed combined HEX"]
+    project --> ide["VS Code developer handoff"]
+    project --> image["Combined HEX with signed secure image"]
     image -->|KitProg3 programming| target["E84 target firmware"]
     target -->|UART commands and responses| host["Serial tests and sensor tools"]
 ```
@@ -73,13 +77,13 @@ Each peripheral should have one owner. For example, a display app uses the CM55 
 | --- | --- |
 | Select and validate | The optional Claude prompt hook checks board wording. The generation path checks parts, template variant, dependencies, models, conflicts, resource claims and component options. Hardware setting messages tell the operator what to check on the kit. |
 | Generate | `new_app.sh` uses Project Creator with a pinned app source and the vendor BSP, checks BSP version and base design hash, applies a configured overlay and regenerates BSP sources when required. It adds a board define, assembles app and component files, and writes `pse84-app.env`. Creation and build can run without a connected board. Vendor example mode keeps the vendor example's application code. |
-| Build | `build.sh` fetches libraries as needed, scans for out-of-scope board references, applies manifest-declared library patches and builds the signed combined HEX. On pass, `build/manifest.txt` records the build inputs, reported dependencies and artifact hashes. Warnings fail the build gate by default. |
+| Build | `build.sh` fetches libraries as needed, scans for out-of-scope board references, applies manifest-declared library patches and builds the combined HEX with a signed secure image. On pass, `build/manifest.txt` records the build inputs, reported dependencies and artifact hashes. Warnings fail the build gate by default. `--allow-warnings` explicitly permits a pass with warnings. |
 | Program | `discover.sh` records probe and console binding. The script path requires the user's go-ahead, checks app and board agreement, matches the normal image to the build manifest, verifies target identity and lifecycle, then programs and verifies. There is a separate explicit recovery-image path. |
 | Test | `serial_test.py` can wait for `READY`, validate the board reported in `INFO`, then run the app's JSON test steps. Command replies use `OK`, `ERR`, `EVT` and tagged state lines. Interactive checks explicitly record observations such as a visible LED or a physical button press. |
 
 [Board gate](../.claude/skills/pse84-firmware/scripts/board_gate.py) · [Create](../.claude/skills/pse84-firmware/scripts/new_app.sh) · [Build](../.claude/skills/pse84-firmware/scripts/build.sh) · [Discover](../.claude/skills/pse84-firmware/scripts/discover.sh) · [Program](../.claude/skills/pse84-firmware/scripts/flash.sh) · [Test](../.claude/skills/pse84-firmware/scripts/serial_test.py)
 
-VS Code can open the same generated app for the Infineon IDE tasks and debugging. The IDE's Program task has a different programming path. The scripted manifest and identity checks described above are implemented by `flash.sh`. [Workflow and IDE path](../.claude/skills/pse84-firmware/SKILL.md)
+For an initialization-only request, the assistant stops at the generated project with the selected drivers and middleware. `open_ide.sh` opens that project in VS Code for the developer to continue application coding, building, and debugging. The IDE's Program task has a separate programming path. Run `build.sh` and `flash.sh` for the workflow's build manifest and board identity checks. [VS Code handoff](../README.md#hand-off-to-vs-code) · [IDE script](../.claude/skills/pse84-firmware/scripts/open_ide.sh)
 
 ## Browser tools and target code
 
@@ -87,4 +91,4 @@ VS Code can open the same generated app for the Infineon IDE tasks and debugging
 - The **sensor tools** talk to the running app over the debug UART. The optional dashboard captures raw board lines in an app log and displays readings in the browser. The dashboard owns the serial port while connected. [Sensor debug workflow](../.claude/skills/sensor-debug/SKILL.md)
 - The **UI designer** edits `ui/ui.json` on the PC. `ui_gen.py` produces static LVGL C for CM55, shared UI IDs and a serial test spec. Developer handlers live in `ui_actions.c`. CM33 exposes console commands and calls CM55 through the mailbox for widget and data operations. The browser canvas approximates rendering, while device queries and physical checks provide separate evidence. [UI designer workflow](../.claude/skills/ui-designer/SKILL.md) · [LVGL app template](../.claude/skills/pse84-firmware/templates/lvgl-ui-app/)
 
-See the [architecture review](architecture-review.md) for validation results, open findings and hardware evidence.
+See the [hardware-to-app reference](firmware-reference.md) for source locations, a QWA309 data trace and the template matrix. The [development lifecycle](development-lifecycle.md) covers planning, implementation, verification and handoff. The [architecture review](architecture-review.md) records validation results and findings for the reviewed snapshot.

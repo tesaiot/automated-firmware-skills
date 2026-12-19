@@ -1,5 +1,7 @@
 # TESAIoT Dev Kit rev1 pinout image - cross-check
 
+[ภาษาไทย](tesaiot-pinout-crosscheck.th.md)
+
 Image: [images/TESAIoT Dev Kit rev1 pinout.jpg](../../images/TESAIoT%20Dev%20Kit%20rev1%20pinout.jpg)
 ("TESA AIoT E84 Embedded AI Board", Model 1, Version 3.1). Checked 2026-10-10 against (re-checked the same image the same day after the `qwa309-io` knob test):
 
@@ -43,7 +45,7 @@ and OPTIGA parts.
    power switches (SDK). Still open: does P17.7 work with the camera unplugged? Our rev1 PCB prints
    SW5/SW6 on these buttons and SW1/SW2 push + SW3/SW4 DIP elsewhere - confirm against the SDK claim.
 2. (answered 2026-10-10, `qwa309-buttons` pin watch - moved to the tesaiot board sheet: CAM OFF
-   clamps P17.5/P17.7 low; CAM ON frees SW5/P17.5 only; P17.7 stays low with the camera powered.)
+   clamps P17.5/P17.7 low. CAM ON frees P17.5 (SDK SW4, rev1 label SW5) only. P17.7 (SDK SW5, rev1 label SW6) stays low with the camera powered.)
 3. Is VIN connected on rev1 (image) or not (SDK schematic V3_P1)? Which revision is our board?
 4. Which SCB drives the header SPI on P9.0-P9.3?
 5. Header 2 pins labelled D16-D19 - what is really there on rev1?

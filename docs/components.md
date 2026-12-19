@@ -1,5 +1,7 @@
 # Software components for TESAIoT / KIT_PSE84_AI
 
+[ภาษาไทย](components.th.md)
+
 Catalog for the bottom-up, AI-assisted workflow: the AI customizes templates into **components**
 and integrates them in a thin app layer. Where they live:
 - `exec_templates/`, `func_templates/`: engine `.claude/skills/pse84-firmware/` (MCU-generic)
@@ -11,11 +13,12 @@ Gates in `components.py`: requires, one exec model per core, pack/board parts, *
 **`hw_settings`** printed as `ACTION: JUMPER` and before flashing. Schema and gates: the skill's `reference/components.md`. Live
 list: `python .claude/skills/pse84-firmware/scripts/components.py list --all`.
 
+See the [hardware-to-app reference](firmware-reference.md) for board profiles, an input-to-UART trace and the current template matrix. Hardware mappings follow the [hardware source policy](hardware/README.md#source-priority-when-they-disagree).
+
 Research 2026-10-10:
 - **Infineon:** deps, Makefiles and READMEs of 33 `mtb-example-psoc-edge-*` code examples (CEs), the BSP
   `release-v1.4.0`, and the MTB manifests.
-- **TESAIoT SDK:** source read as a **guideline only**, never built here (Apache-2.0; attribute when
-  adapting).
+- **TESAIoT SDK:** firmware is the hardware reference. Source code guides implementations and must be attributed when adapted. This workflow builds with the Infineon vendor BSP and local components. Build the SDK in its own checkout.
 - **Unverified items** are marked [U].
 
 **Status:** verified = tested on our board · built = 0-warning build · planned = manifest only
@@ -54,7 +57,7 @@ Research 2026-10-10:
 | --- | --- | --- | --- | --- | --- |
 | `ai-kit-board` (board.h, bsp_status.h) | **verified** | CM33_NS | - | BSP aliases | - |
 | `qwa309-board` (qwa309.h, SW4/SW5 (SDK names); auto for `tesaiot`) | built | CM33_NS | base-buttons | - | `mod_qwa309_buttons.c` |
-| `cm55-board` (board55.h, bsp_status.h) | built | CM55 | - | BSP | - |
+| `cm55-board` (board55.h, bsp_status.h) | **verified** | CM55 | - | BSP | `rtos-dual` 11/11 and timing checked in `lvgl-demo` |
 | `i2c-scb0` (i2c_scb0.h) sensor bus 1.8 V | **verified** | CM33_NS | sensors | BSP `CYBSP_I2C_CONTROLLER` + `mtb_hal_i2c_setup`, ce:imu-bmi270-freertos | `common/mpy/sensor_i2c.c`: recovery, re-init rules |
 | `imu-bmi270` (imu_bmi270.h) @0x68 | **verified** | CM33_NS | sensors | `sensor-motion-bmi270` v1, ce:imu-bmi270-freertos | `sensor_bmi270.c` |
 | `humidity-sht4x` (humid_sht4x.h) @0x44 | **verified** | CM33_NS | sensors | `sensor-humidity-sht4x` v1 | `sensor_sht40.c` |
@@ -69,7 +72,7 @@ Research 2026-10-10:
 | `radio-cyw55513` (radio.h) Wi-Fi 6 + BT 5.4 | planned | CM33_NS, FreeRTOS | wireless | `wifi-core-freertos-lwip-mbedtls` v3 (+WCM), btstack; ce:wifi-scan, btstack-findme | - |
 | `i2c-scb5` (i2c_scb5.h) header/display bus 3.3 V, master only | built | CM33_NS | - | BSP `CYBSP_I2C_CAM_CONTROLLER` | `ipc_scb5_lock.h` if shared |
 | `i2c-scb5-cm55` (same file) + SCB5 IRQ | **verified** | CM55 | - | same as `i2c-scb5` | owner in display apps (as in the SDK) |
-| `display-dsi` (display.h) GFXSS + 4.3" DSI + FT5406 | planned | CM55 | display | `display-dsi-waveshare-4-3-lcd`, `touch-ctp-ft5406`, ce:gfx-lvgl-demo (J16) | `gfxss_config.c`, `lv_port_indev.c` |
+| `display-dsi` (display.h) GFXSS + Waveshare 4.3" DSI | **verified** | CM33_NS clock setup, CM55 display | display | `display-dsi-waveshare-4-3-lcd`, ce:gfx-lvgl-demo | `gfxss_config.c`, `lv_port_indev.c`; `lvgl-demo` 9/9 |
 | `camera-usb-uvc` (camera_uvc.h) kit USB camera on J2 | planned (licence) | CM55, FreeRTOS | camera | `emusb-host` (binary EULA, see exclusions), ce:ml-deepcraft-deploy-vision | - |
 | `led-rgb-pwm` (rgb_pwm.h) | planned (blocked by claims) | CM33_NS | leds | BSP `CYBSP_PWM_LED_CTRL` TCPWM0 | - |
 | `qwa309-pots` SAR ch4-7 | **verified** | CM33_NS | pots | BSP 1.4.0 AutAnalog config re-targeted at run time (no overlay) | `cm55_sensor_poll.c`, `mod_qwa309_pots.c` |
@@ -104,7 +107,7 @@ AI Kit bsp APIs (headers in each component's `files/`, conventions and order):
 | `sensor-hub` | planned | CM33_NS | baremetal / freertos | the sensor bsp components; SDK `sensor_auto_task.c` as guideline |
 | `storage-littlefs` | planned | CM33_NS | either | `mtb-littlefs` + `serial-memory`, ce:filesystem-littlefs-freertos |
 | `usb-cdc` | planned | CM33_NS | either | `emusb-device`, ce:usb-device-hid-mouse |
-| `lvgl-ui` | planned | CM55 | freertos | `lvgl` 9.5.0, ce:gfx-lvgl-demo (call LVGL from one task only) |
+| `lvgl-ui` | **verified** | CM55 | baremetal | `lvgl` 9.5.0 with `display-dsi` and `touch-ft5406`; `lvgl-demo` 9/9 and `lvgl-ui-app` 26/26 |
 | `wifi-mqtt` | planned | CM33_NS | freertos | `wifi-core-freertos-lwip-mbedtls`, `mqtt`, ce:wifi-mqtt-client |
 | `ml-deepcraft` | planned | CM55 | either | `ml-middleware` / TFLM, ce:ml-deepcraft-deploy-motion. GCC builds fail in RELEASE, so build Debug |
 
@@ -119,17 +122,9 @@ AI Kit bsp APIs (headers in each component's `files/`, conventions and order):
 
 1. **Done:** bring-up (`ai-kit-board`, `baremetal`, `console`, `led`, `button`) is verified on
    TESAIoT.
-2. **bsp on bare-metal:**
-   1. `i2c-scb0`, then `imu-bmi270`, `humidity-sht4x`, `pressure-dps368`, then `sensor-hub`.
-   2. `qwa309-pots` (design.modus overlay).
-   3. `i2c-scb5`, then `qwa309-led-matrix` and `qwa309-capsense`.
-3. **exec:** run `ipc-mailbox` on the hardware, then `ipc-pipes`. Next `freertos-cm33` (after the
-   tick change in `ai-kit-board`), then `freertos-cm55`.
-4. **func on FreeRTOS:**
-   1. `storage-littlefs`, `usb-cdc`.
-   2. `display-dsi`, then `lvgl-ui` (CM55).
-   3. `wifi-mqtt`.
-   4. `ml-deepcraft`.
+2. **BSP:** `i2c-scb0`, its sensors, and `qwa309-pots` were verified. The pots retarget the BSP SAR configuration at runtime. The QWA309 LED matrix and CM55 base-board variants still need board tests of the November builds.
+3. **Execution:** `ipc-mailbox` and FreeRTOS on both cores were verified in `rtos-dual`. `ipc-pipes` remains planned.
+4. **Middleware:** `display-dsi` and `lvgl-ui` are verified in the bare-metal display apps. Follow the backlog for `sensor-hub`, `storage-littlefs`, `usb-cdc`, `wifi-mqtt`, and `ml-deepcraft`.
 5. **Later:** security, low power and BLE.
 
 Each step means: implement the component, `components.py check`, build with 0 warnings

@@ -1,6 +1,10 @@
 # TESAIoT software architecture review
 
+[ภาษาไทย](architecture-review.th.md)
+
 Reviewed on 18 December 2026 against `qwa309-gate-fixes` at `7dea3cf` and the local documentation present in the checkout. Scope covered host tooling, composition rules, generated C entry points, and existing verification records. See the [software architecture](software-architecture.md) for the system and runtime design.
+
+Documentation follow-up on 19 December 2026. The project README now directs developers to the board sheets for hardware mappings, and the [hardware-to-app reference](firmware-reference.md) covers component-specific switch conditions. The hardware-source decision on that date establishes SDK firmware naming, with physical rev1 labels recorded alongside it. The findings below describe the reviewed snapshot. [Hardware source policy](hardware/README.md#source-priority-when-they-disagree)
 
 ## Findings
 
@@ -16,7 +20,7 @@ Reviewed on 18 December 2026 against `qwa309-gate-fixes` at `7dea3cf` and the lo
 
 | Check | Result |
 | --- | --- |
-| Board-gate regression self-test | PASS, 26/26 |
+| Board-gate regression self-test | PASS, 26/26 at `7dea3cf`. The documentation review on `1068cd2` reran it and passed 28/28. |
 | Default variant and component check for every template on both boards | TESAIoT passed 11/11. Bare AI Kit passed 10/11, with QWA309-only `qwa309-io` blocked as expected. The result covers variant and component resolution. |
 | Display plus QWA309 matrix ownership | CM33 matrix variant blocked on SCB5, P17.0 and P17.1. CM55 matrix variant passed composition. |
 | `dual-core-ipc` with `ipc-none` | Both preflight checks accepted the selection. The app source still imports mailbox headers. |
@@ -28,8 +32,8 @@ These results come from Python preflight commands and source inspection. Project
 
 | Date | Configuration | Recorded result |
 | --- | --- | --- |
-| 10–11 October 2026 | Dual FreeRTOS mailbox and generated LVGL UI on TESAIoT | `rtos-dual` passed 11/11. The generated UI passed 26/26 serial checks, with screen and touch observations recorded separately. [Mailbox manifest](../.claude/skills/pse84-firmware/exec_templates/ipc-mailbox/component.json) · [UI verification](../.claude/skills/ui-designer/SKILL.md#status) |
+| 10-11 October 2026 | Dual FreeRTOS mailbox and bare-metal LVGL on TESAIoT | `rtos-dual` passed 11/11. `lvgl-demo` passed UART 9/9 and the generated `lvgl-ui-app` passed UART 26/26. Panel and touch observations were recorded separately. [Mailbox manifest](../.claude/skills/pse84-firmware/exec_templates/ipc-mailbox/component.json) · [LVGL manifest](../.claude/skills/pse84-firmware/func_templates/lvgl-ui/component.json) · [Board verification log](../.claude/skills/qwa309/boards/tesaiot/README.md#verification-log) |
 | 18 November 2026 | QWA309 components on vendor BSP 1.5.0: `qwa309-io` + `qwa309-led-matrix` (CM33), `lvgl-demo` + `qwa309-capsense-cm55` + `qwa309-led-matrix-cm55` (CM55) | Built and signed with zero warnings. Hardware execution of those November builds remains to be verified. Earlier October evidence covers the CM33 CapSense raw5 slider on one board, while the frame3 path remains unverified. [Clean-room report](../.claude/skills/cleanroom-test/reports/2026-11-18-qwa309.md) · [CapSense manifest](../.claude/skills/qwa309/bsp_templates/qwa309-capsense/component.json) |
-| 19 November 2026 | TESAIoT bring-up on vendor BSP 1.5.0.1211 | `hello-world` passed 9/9. `blink` passed 6/6 with LED1 observed on a recorded run. `push-to-light` completed 15/16 automatic checks, with SW6 held low while the DVP camera was fitted. Interactive SW1/SW5 presses produced no event in that run. [TESAIoT verification log](../.claude/skills/qwa309/boards/tesaiot/README.md#verification-log) |
+| 19 November 2026 | TESAIoT bring-up on vendor BSP 1.5.0.1211 | UART results were `hello-world` 9/9, `blink` 6/6, and `push-to-light` 15/16. A separate observation confirmed LED1 blinking. QWA309 SW5 (P17.7, rev1 label SW6) read low with the DVP camera fitted. Interactive presses of `USER_BTN1` (P7.0, tested label SW1) and QWA309 SW4 (P17.5, rev1 label SW5) produced no `EVT`. The issue remains open. [TESAIoT verification log](../.claude/skills/qwa309/boards/tesaiot/README.md#verification-log) |
 
 Component manifests label maturity as `planned`, `built` or `verified`. Interpret a result against its recorded board, core, BSP revision and test scope. A composition pass establishes declared compatibility, a build pass establishes an artifact, and a board test establishes behavior under the recorded conditions. [Component reference](../.claude/skills/pse84-firmware/reference/components.md)
