@@ -93,7 +93,7 @@ python "$FW/serial_test.py" auto "$APP/tests/hello_world.json" \
 | งาน | เอกสาร |
 | --- | --- |
 | ขอให้ผู้ช่วยต่อยอดแอปทดสอบ | [ตัวอย่าง prompt](docs/firmware-prompt-examples.th.md) |
-| วางแผน แก้ไข ตรวจทาน และส่งมอบ | [วงจรการพัฒนา](docs/development-lifecycle.th.md) |
+| วางแผน แก้ไข ตรวจทาน และส่งมอบ | [วงจรการพัฒนา](docs/development-lifecycle.th.md) · [หน้าเว็บ lifecycle](.claude/skills/lifecycle-ui/SKILL.md) (ความต้องการ สร้าง-build-flash-ทดสอบ และชุดหลักฐาน) |
 | หาแหล่งข้อมูลฮาร์ดแวร์ เลือกไดรเวอร์ และติดตามข้อมูลถึง UART | [คู่มือจากฮาร์ดแวร์ถึงแอป](docs/firmware-reference.th.md) · [นโยบายแหล่งข้อมูลฮาร์ดแวร์](docs/hardware/README.th.md) |
 | ทำความเข้าใจกระบวนการ build คอร์ และ IPC | [สถาปัตยกรรมซอฟต์แวร์](docs/software-architecture.th.md) · [ผลทบทวนสถาปัตยกรรม](docs/architecture-review.th.md) |
 | ค้นหาหรือเพิ่มคอมโพเนนต์ | [บัญชีคอมโพเนนต์](docs/components.th.md) · [โครงสร้าง manifest](.claude/skills/pse84-firmware/reference/components.md) |

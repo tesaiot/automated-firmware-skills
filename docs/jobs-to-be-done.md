@@ -94,3 +94,8 @@ README). Each: `.c` wrapping the Infineon library, test app + spec, 0-warning bu
     apps need the power-cycle step after flashing.
 11. Upstream `push-to-light` test spec has the same `^LED led1=1$` bug (fails on boards with
     more than one LED) - send the fix back.
+12. `lifecycle-ui`: link an Auto run to the Requirement hand-off it implements (baseline revision +
+    story IDs in the run record and in `EVIDENCE.md`), and let the agent withdraw an unapplied
+    proposal it replaces. Verify create -> build -> flash (owner's Approve) -> UART test -> physical
+    check from the page on a board; the 2026-12-19 clean-room run stopped at create (Project Creator
+    `winapi error 1920` removing a BSP `.git` junction in a workspace under `AppData\Local\Temp`).

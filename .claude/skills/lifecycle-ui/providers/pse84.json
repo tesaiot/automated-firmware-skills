@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "pse84",
+  "_note": "Stages of the Auto and IDE pages = the pse84-firmware scripts, unchanged. Targets come from the hardware packs (boards) and templates/ (board-scope gate on requires.txt). Placeholders: {bash} {python} {repo} {scripts} {board} {app} {app_dir} {template} {spec} {ts} {ws}; an argv entry \"{variant}\" expands to --scope/--model from the template's scopes.txt line chosen for the run. A stage passes only when its script exits 0 AND prints a line matching 'gate'; exit 10 or an ACTION: line = waiting for the developer. approve_first = stop for the Approve click before running (flash.sh refuses without --yes).",
+  "label": "PSOC Edge E84",
+  "targets": "engine",
+  "stages": [
+    {
+      "id": "tools",
+      "label": "1 tools",
+      "argv": ["{bash}", "{scripts}/check_tools.sh", "{board}"],
+      "gate": "missing/bad=0",
+      "timeout_s": 300
+    },
+    {
+      "id": "offline",
+      "label": "1b gates",
+      "argv": ["{python}", "{scripts}/board_gate.py", "selftest"],
+      "gate": "^SELFTEST: PASS",
+      "timeout_s": 120
+    },
+    {
+      "id": "create",
+      "label": "2 create",
+      "evidence": "created",
+      "argv": ["{bash}", "{scripts}/new_app.sh", "{board}", "{app}", "", "{template}", "{variant}"],
+      "gate": "Created ",
+      "timeout_s": 1800,
+      "artifacts": ["pse84-app.env", "tests/*.json", "logs/project-creator.log"]
+    },
+    {
+      "id": "build",
+      "label": "3 build",
+      "evidence": "built",
+      "argv": ["{bash}", "{scripts}/build.sh", "{app_dir}"],
+      "gate": "^BUILD: PASS",
+      "warn_exit": 2,
+      "timeout_s": 1800,
+      "artifacts": ["build/app_combined.hex", "build/manifest.txt", "logs/build*.log"]
+    },
+    {
+      "id": "connect",
+      "label": "4 connect",
+      "argv": ["{bash}", "{scripts}/discover.sh", "{board}"],
+      "gate": "^IDENTITY: PASS",
+      "needs_board": true,
+      "timeout_s": 300
+    },
+    {
+      "id": "flash",
+      "label": "5 flash",
+      "evidence": "flashed",
+      "argv": ["{bash}", "{scripts}/flash.sh", "{app_dir}"],
+      "approve_flag": "--yes",
+      "approve_first": true,
+      "approve_text": "erase and program board {board} with app {app}",
+      "binds": "build/app_combined.hex",
+      "gate": "^FLASH: PASS",
+      "needs_board": true,
+      "changes_board": true,
+      "timeout_s": 900,
+      "artifacts": ["logs/flash*.log"]
+    },
+    {
+      "id": "test",
+      "label": "6 UART test",
+      "evidence": "tested",
+      "argv": ["{python}", "{scripts}/serial_test.py", "auto", "{app_dir}/tests/{spec}.json",
+               "{app_dir}/logs/test-{ts}.log", "--board", "{board}", "--wait-port", "60"],
+      "gate": "^RESULT: PASS",
+      "needs_board": true,
+      "timeout_s": 900,
+      "artifacts": ["logs/test-*.log"]
+    },
+    {
+      "id": "physical",
+      "label": "7 physical",
+      "evidence": "observed",
+      "builtin": "observe",
+      "gate": "^OBSERVED: PASS",
+      "needs_board": true,
+      "timeout_s": 60
+    },
+    {
+      "id": "ide",
+      "label": "2d open IDE",
+      "argv": ["{bash}", "{scripts}/open_ide.sh", "{app_dir}"],
+      "gate": "^IDE: OPENED",
+      "timeout_s": 900
+    },
+    {
+      "id": "delete",
+      "label": "16 delete",
+      "builtin": "delete_app",
+      "marker": "pse84-app.env",
+      "approve_flag": "--yes",
+      "gate": "^DELETE: done",
+      "deletes_app": true,
+      "timeout_s": 600
+    }
+  ],
+  "flows": {
+    "auto": ["tools", "offline", "create", "build", "connect", "flash", "test", "physical", "delete"],
+    "ide": ["tools", "create", "ide"]
+  }
+}

@@ -35,6 +35,10 @@
 - Touch UI on the DSI display: `ui-designer` skill (browser editor; this session answers its
   requests via `ui_ctl.py wait` -> patch; Submit = ui_gen.py -> build -> flash -> tests/ui_app.json).
   Generated `ui_gen.*` are never hand-edited; developer code goes in `ui_actions.c`.
+- Lifecycle in the browser: `lifecycle-ui` skill (local Streamlit pages; only when the user asks).
+  Requirement chat requests are answered by this session (`lifecycle_ctl.py wait` -> `respond`);
+  the Auto page runs the pse84-firmware scripts - Approve (flash/delete) and physical observations
+  are the user's clicks, never yours.
 - Before committing a new/changed skill or workflow: `cleanroom-test` skill (fresh subagent follows
   only the docs; triage its report into doc/script fixes; record in `cleanroom-test/reports/`).
 - Backlog: `docs/jobs-to-be-done.md`.

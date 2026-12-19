@@ -71,3 +71,4 @@ clean-room agent when a fix changed the workflow itself rather than only its wor
 | `prompts/ui-designer.md` | the prompt used for ui-designer (thermostat app, headless editor loop) |
 | `reports/2026-10-11-ui-designer.md` | first run: all stages PASS, 9 findings triaged |
 | `prompts/qwa309.md`, `reports/2026-11-18-qwa309.md` | qwa309 pack + board gate (no MTB): 8 findings, 7 fixed, 1 feature open |
+| `prompts/lifecycle-ui.md`, `reports/2026-12-19-lifecycle-ui.md` | lifecycle-ui (browser as the user, ctl as the agent): 14 findings, 10 fixed or documented, create blocked by a Project Creator error in a Temp workspace |

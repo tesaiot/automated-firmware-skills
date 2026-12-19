@@ -95,7 +95,7 @@ For more examples covering buttons, sensors, QWA309, dual-core firmware, and LVG
 | I need to | Start here |
 | --- | --- |
 | Ask an assistant to extend a working test app | [Firmware development prompt examples](docs/firmware-prompt-examples.md) |
-| Plan a change, develop it, review it, or prepare a release handoff | [Development lifecycle](docs/development-lifecycle.md) |
+| Plan a change, develop it, review it, or prepare a release handoff | [Development lifecycle](docs/development-lifecycle.md) · [Lifecycle UI](.claude/skills/lifecycle-ui/SKILL.md) (local browser pages: requirements, create-build-flash-test, evidence bundle) |
 | Find hardware facts, choose a driver, or trace firmware data to the app and UART | [Hardware-to-app reference](docs/firmware-reference.md) · [Hardware source policy](docs/hardware/README.md) |
 | Understand the host pipeline, core roles and IPC | [Software architecture](docs/software-architecture.md) · [Architecture review](docs/architecture-review.md) |
 | Find available components or add a component | [Component catalog](docs/components.md) · [Manifest schema](.claude/skills/pse84-firmware/reference/components.md) |
